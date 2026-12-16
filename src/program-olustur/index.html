@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Çalışma Programı Oluştur | YKS, KPSS, LGS Haftalık Program</title>
+  <meta name="description" content="Sınavını, günlük çalışma süreni ve zayıf derslerini seç; sana özel haftalık çalışma programın anında hazırlansın. Ücretsiz, üyelik gerektirmez.">
+  <meta property="og:title" content="Kişiye Özel Çalışma Programı Oluştur">
+  <meta property="og:description" content="Sınava kalan süreye ve zayıf derslerine göre haftalık konu programı.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="tr_TR">
+  <link rel="stylesheet" href="../css/stil.css">
+  <link rel="stylesheet" href="../css/yazdir.css">
+</head>
+<body>
+  <header class="ust">
+    <div class="ust-ic">
+      <a class="logo" href="../">Sınav Çalışma Programı</a>
+      <nav aria-label="Ana menü">
+        <ul class="menu">
+          <li><a href="../program-olustur/" aria-current="page">Program oluştur</a></li>
+          <li><a href="../konu-takibi/">Konu takibi</a></li>
+          <li><a href="../#rehberler">Rehberler</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <h1>Kişiye özel çalışma programı oluştur</h1>
+    <p class="yazdirma-gizle">Birkaç bilgiyi doldur, sınavına kadar her gün hangi dersten hangi konuyu ne kadar çalışacağın hazırlansın.</p>
+
+    <form id="program-formu" class="kart" novalidate>
+      <div class="alan">
+        <label for="sinav">Hangi sınava hazırlanıyorsun?</label>
+        <select id="sinav" name="sinav"></select>
+      </div>
+
+      <div class="alan">
+        <label for="sinav-tarihi">Sınav tarihi</label>
+        <input type="date" id="sinav-tarihi" name="sinavTarihi" required aria-describedby="tarih-notu">
+        <p id="tarih-notu" class="soluk"></p>
+      </div>
+
+      <div class="alan">
+        <label for="gunluk-saat">Günde kaç saat çalışabilirsin?</label>
+        <input type="number" id="gunluk-saat" name="gunlukSaat" min="0.5" max="16" step="0.5" value="3" inputmode="decimal" required>
+      </div>
+
+      <div class="alan">
+        <label for="haftalik-gun">Haftada kaç gün çalışacaksın?</label>
+        <select id="haftalik-gun" name="haftalikGun">
+          <option value="7">7 gün (her gün)</option>
+          <option value="6" selected>6 gün (1 gün dinlenme)</option>
+          <option value="5">5 gün (2 gün dinlenme)</option>
+          <option value="4">4 gün</option>
+          <option value="3">3 gün</option>
+        </select>
+      </div>
+
+      <fieldset>
+        <legend>Derslerde durumun nasıl?</legend>
+        <p class="soluk">Zayıf olduğun derslere programda daha çok süre ayrılır.</p>
+        <div id="zorluklar" class="zorluk-tablo"></div>
+      </fieldset>
+
+      <div id="form-hata" class="hata-kutusu" role="alert" hidden></div>
+      <button type="submit" class="buton">Programımı oluştur</button>
+    </form>
+
+    <section id="sonuc" hidden aria-labelledby="sonuc-baslik">
+      <div class="kart">
+        <h2 id="sonuc-baslik">Programın hazır</h2>
+        <div id="geri-sayim"></div>
+        <ul id="ozet" class="ozet-liste"></ul>
+        <div id="sonuc-notlari"></div>
+        <div class="butonlar">
+          <button type="button" id="yazdir" class="buton">Yazdır / PDF kaydet</button>
+          <button type="button" id="tumunu-ac" class="buton ikincil">Tüm haftaları aç</button>
+          <a class="buton ikincil" href="../konu-takibi/">Konu takibine git</a>
+        </div>
+      </div>
+      <div id="haftalar"></div>
+    </section>
+  </main>
+
+  <footer class="alt soluk">
+    <nav aria-label="Alt menü"><ul class="alt-menu"><li><a href="../yks-calisma-programi/">YKS çalışma programı</a></li><li><a href="../kpss-calisma-programi/">KPSS çalışma programı</a></li><li><a href="../lgs-calisma-programi/">LGS çalışma programı</a></li><li><a href="../tyt-konulari/">TYT konuları ve çalışma sırası</a></li><li><a href="../pomodoro-teknigi/">Pomodoro tekniği</a></li><li><a href="../hakkimizda/">Hakkımızda</a></li><li><a href="../iletisim/">İletişim</a></li><li><a href="../gizlilik-politikasi/">Gizlilik Politikası</a></li></ul></nav>
+    <p>Bilgilerin yalnızca bu cihazda, tarayıcında saklanır; hiçbir sunucuya gönderilmez.</p>
+    <p>Son güncelleme: <span id="son-guncelleme">12.2026</span></p>
+  </footer>
+
+  <script type="module" src="../js/program-sayfasi.js"></script>
+</body>
+</html>

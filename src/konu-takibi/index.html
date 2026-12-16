@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Konu Takibi | Bitirdiğin Konuları İşaretle</title>
+  <meta name="description" content="Sınav konularını ders ders işaretle, ilerleme yüzdeni gör. Üyelik gerektirmez, veriler yalnızca senin cihazında saklanır.">
+  <meta property="og:title" content="Konu Takibi: Bitirdiğin Konuları İşaretle">
+  <meta property="og:description" content="Ders ders konu listesi ve ilerleme yüzdesi.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="tr_TR">
+  <link rel="stylesheet" href="../css/stil.css">
+  <link rel="stylesheet" href="../css/yazdir.css">
+</head>
+<body>
+  <header class="ust">
+    <div class="ust-ic">
+      <a class="logo" href="../">Sınav Çalışma Programı</a>
+      <nav aria-label="Ana menü">
+        <ul class="menu">
+          <li><a href="../program-olustur/">Program oluştur</a></li>
+          <li><a href="../konu-takibi/" aria-current="page">Konu takibi</a></li>
+          <li><a href="../#rehberler">Rehberler</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <h1>Konu takibi</h1>
+
+    <div class="kart">
+      <div class="alan">
+        <label for="sinav">Sınav</label>
+        <select id="sinav"></select>
+      </div>
+      <p><strong id="genel-yazi"></strong></p>
+      <progress id="genel-ilerleme" max="100" value="0" aria-labelledby="genel-yazi"></progress>
+      <p class="not yazdirma-gizle">İşaretlerin yalnızca <strong>bu cihazda ve bu tarayıcıda</strong> saklanır. Tarayıcı verilerini silersen işaretlerin de silinir. Başka cihaza taşımak ya da kaybetmemek için yedek al.</p>
+      <div class="butonlar">
+        <button type="button" id="yedek-indir" class="buton ikincil">Yedeği indir</button>
+        <label class="buton ikincil" for="yedek-dosya">Yedeği yükle</label>
+        <input type="file" id="yedek-dosya" accept=".json,application/json" hidden>
+      </div>
+      <div id="mesaj" role="status"></div>
+    </div>
+
+    <div id="dersler"></div>
+  </main>
+
+  <footer class="alt soluk">
+    <nav aria-label="Alt menü"><ul class="alt-menu"><li><a href="../yks-calisma-programi/">YKS çalışma programı</a></li><li><a href="../kpss-calisma-programi/">KPSS çalışma programı</a></li><li><a href="../lgs-calisma-programi/">LGS çalışma programı</a></li><li><a href="../tyt-konulari/">TYT konuları ve çalışma sırası</a></li><li><a href="../pomodoro-teknigi/">Pomodoro tekniği</a></li><li><a href="../hakkimizda/">Hakkımızda</a></li><li><a href="../iletisim/">İletişim</a></li><li><a href="../gizlilik-politikasi/">Gizlilik Politikası</a></li></ul></nav>
+    <p>Bilgilerin yalnızca bu cihazda, tarayıcında saklanır; hiçbir sunucuya gönderilmez.</p>
+    <p>Son güncelleme: <span id="son-guncelleme">12.2026</span></p>
+  </footer>
+
+  <script type="module" src="../js/konu-takibi.js"></script>
+</body>
+</html>

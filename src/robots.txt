@@ -1,0 +1,7 @@
+# Not: Site GitHub Pages'te alt klasörde (/sinav-calisma-programi/) yayınlandığı sürece arama motorları
+# bu dosyayı okumaz; site haritasını Google Search Console'dan elle göndermek gerekir.
+# Kendi alan adı bağlanınca bu dosya geçerli olur, adresi de ona göre güncelle.
+User-agent: *
+Allow: /
+
+Sitemap: https://gokayefesen.github.io/sinav-calisma-programi/sitemap.xml

@@ -1,0 +1,10 @@
+{
+  "name": "sinav-calisma-programi",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "YKS, KPSS ve LGS için kişiye özel haftalık çalışma programı (statik site)",
+  "scripts": {
+    "test": "node --test"
+  }
+}
