@@ -20,6 +20,7 @@ Projenin amacı, kapsamı ve kuralları `CLAUDE.md` dosyasında.
 | `src/js/ortak.js` | Tarih, süre ve geri sayım için küçük yardımcılar |
 | `src/css/` | Tasarım (`stil.css`) ve yazdırma görünümü (`yazdir.css`) |
 | `tests/` | Planlayıcı ve depolama testleri |
+| `mobil/` | Android + iOS uygulaması (Expo). `src/js` dosyalarını ortak kullanır. Telefonda deneme: `mobil/README.md` |
 
 Sitenin kök klasörü `src/`'dir: yayınlarken bu klasörün içeriği yüklenir.
 

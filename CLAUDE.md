@@ -119,6 +119,7 @@ sinav-calisma-programi/
 │       ├── planlayici.js     ← programı hesaplayan saf fonksiyonlar
 │       └── depolama.js       ← localStorage okuma/yazma, yedek alma
 ├── tests/                    ← planlayıcı için testler
+├── mobil/                    ← Expo uygulaması (Android + iOS), src/js'yi ortak kullanır
 ├── sitemap.xml
 └── robots.txt
 ```
