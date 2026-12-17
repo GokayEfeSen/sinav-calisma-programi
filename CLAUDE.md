@@ -26,7 +26,7 @@ Birinci öncelik: para kazanmak **ve vergi/resmî işlerle en az uğraşmak.** B
 1. **Ücretli kısım mobil uygulamada** satılır: iOS'ta Apple In-App Purchase, Android'de Google Play Billing (premium abonelik). Şirket kurmadan, GVK mükerrer 20/B istisnasıyla (özel banka hesabı, %15 stopajı banka keser, beyanname/fatura yok).
 2. **Web sitesi ücretsiz kalır:** program oluşturucu, konu takibi ve SEO sayfaları Google'dan ziyaretçi çeker ve kullanıcıyı uygulamaya yönlendirir ("uygulamayı indir").
 3. **Web'de ödeme alınmaz** (iyzico, PayTR vb. yok): bunlar vergi levhası yani şirket ister.
-4. **AdSense beklemede:** web reklam geliri 20/B kapsamında değil; başvurmadan önce mali müşavire sorulacak.
+4. **AdSense beklemede:** web reklam geliri 20/B kapsamında değil; başvurmadan önce 189'a (GİB) sorulacak.
 5. Koç/dershane için: koçlar uygulama içinden (mağaza ödemesiyle) "koç paketi" alabilir. Dershane/okula **faturalı lisans** ancak şirket kurulduktan sonra.
 
 **Beklenti:** Hızlı para işi değil. Sınav dönemlerine göre trafik dalgalanır (yaz sonu ve sınav öncesi aylar yoğundur). Web sitesi trafik toplar, gelir uygulamadan gelir.
@@ -177,8 +177,8 @@ sinav-calisma-programi/
 3. **Hafta 3:** KPSS ve LGS'yi ekle, içerik sayfaları, gizlilik/iletişim, sitemap, yayınlama.
 4. **Şimdi (web):** Google Search Console takibi, YKS-AYT, yeni içerik sayfaları. Site adına karar + iletişim e-postası. Web'e "Uygulama yakında" alanı (uygulama çıkınca mağaza linkleri).
 5. **Mobil uygulama (Expo, iOS + Android):** web'deki ücretsiz özellikler + premium (Bölüm 12.2). `planlayici.js` ve `sinavlar.js` uygulamada da kullanılır; bu yüzden saf ve DOM'suz kalmalı.
-6. **Resmî işler (proje sahibi yapar, Bölüm 12.4):** mali müşavir görüşmesi → 20/B belgesi + özel banka hesabı → mağaza hesapları.
-7. **Sonra:** gelir büyüyünce şirket (web satışı, dershane lisansı). AdSense yalnızca müşavir onayından sonra.
+6. **Resmî işler (proje sahibi yapar, müşavirsiz, Bölüm 12.4):** şimdi ALO 170'e Bağ-Kur'u sor → uygulama bitince mağaza hesapları → yayından hemen önce 20/B belgesi + özel banka hesabı.
+7. **Sonra:** gelir büyüyünce şirket (web satışı, dershane lisansı). AdSense yalnızca 189'dan net cevap alındıktan sonra.
 
 ---
 
@@ -190,7 +190,7 @@ sinav-calisma-programi/
 - Dosya veya klasör silmeden önce sor.
 - Şifre ve API anahtarlarını asla dosyalara yazma; gerekirse `.env` (git'e eklenmeden) öner ve değeri proje sahibine bırak.
 - Hesap açma, AdSense, hosting, Apple/Google geliştirici hesabı, vergi dairesi ve banka işlemlerini **proje sahibi kendisi yapar.**
-- Vergi konusunda kesin hüküm verme; "mali müşavire teyit ettir" de.
+- Vergi/SGK konusunda kesin hüküm verme; "189 (GİB) veya ALO 170'e (SGK) sor" de. Müşavir zorunlu değil.
 - Web sitesine ödeme sistemi, "satın al" butonu veya fiyat ekleme; uygulamada web'e satış yönlendirmesi koyma (Bölüm 12.3).
 - GitHub'a gönderme (push), yayınlama veya ücretli bir şey seçmeden önce sor.
 - İçerik özgün olsun; başka sitelerden metin veya soru kopyalanmasın.
@@ -200,7 +200,7 @@ sinav-calisma-programi/
 
 ## 12. Gelir modeli ve resmî işler (en az bürokrasi)
 
-> Kaynak: proje sahibinin "Türkiye'de bireysel geliştirici olarak uygulamadan para kazanma" rehberi (Aralık 2026). Tutarlar her yıl değişir; vergi kararlarından önce mali müşavire teyit ettirilir. Bu bölüm danışmanlık değildir.
+> Kaynak: proje sahibinin "Türkiye'de bireysel geliştirici olarak uygulamadan para kazanma" rehberi (Aralık 2026). Tutarlar her yıl değişir; emin olunmayan vergi/SGK konuları 189 (GİB) ve ALO 170 (SGK) hatlarına sorulur. Bu bölüm danışmanlık değildir.
 
 ### 12.1 Neden bu model?
 | Yol | Şirket gerekir mi? | Not |
@@ -208,7 +208,7 @@ sinav-calisma-programi/
 | Uygulama içi satış (Apple IAP / Google Play Billing) | **Hayır** | 20/B istisnası: özel banka hesabı, %15 stopaj, 2026 sınırı 5.300.000 TL. Fatura ve KDV'yi mağaza halleder. Komisyon %15 (Apple'da Small Business Program'a başvurulmalı). |
 | Web'den kartla satış (iyzico, PayTR) | **Evet** | Vergi levhası, e-arşiv fatura, ETBİS, mesafeli satış sözleşmesi, muhasebeci, Bağ-Kur. |
 | Dershane/okula faturalı lisans | **Evet** | 20/B kapsamı dışında. |
-| Web reklamı (AdSense) | Belirsiz | 20/B dışında; müşavire sorulacak. |
+| Web reklamı (AdSense) | Belirsiz | 20/B dışında; 189'a (GİB) sorulacak. |
 
 ### 12.2 Ücretsiz / premium ayrımı
 - **Ücretsiz (web + uygulama):** program oluşturma, konu takibi, geri sayım, yazdırma. Site Google'dan trafik çekmeye devam etmeli; ücretsiz kısım kısılmaz.
@@ -221,12 +221,19 @@ sinav-calisma-programi/
 - Gizlilik politikası ve kullanım koşulları uygulamada ve mağaza sayfasında bulunur.
 - Fiyatlar TL ve KDV dahil gösterilir; KDV'yi mağaza hesaplar.
 
-### 12.4 Proje sahibinin yapacağı resmî işler (sırayla)
-1. Mali müşavirle bir görüşme: 20/B, Bağ-Kur durumu, AdSense geliri, sınır takibi.
-2. İnteraktif Vergi Dairesi'nden 20/B istisna belgesi → bu belgeyle özel banka hesabı.
-3. Apple Developer Program (Individual; iPhone'daki Apple Developer uygulamasından ~649,99 TL/yıl) + Small Business Program başvurusu.
-4. Google Play Console (tek seferlik ~25 USD, kimlik doğrulaması).
-5. App Store Connect'te Paid Apps sözleşmesi; iki mağazaya da **20/B özel hesabı** banka hesabı olarak girilir.
+### 12.4 Proje sahibinin yapacağı resmî işler (müşavirsiz, sırayla)
+> Kaynak: "Müşavirsiz yayın rehberi" (17.12.2026). Müşavir yasal zorunluluk değil; sorular ücretsiz hatlara sorulur.
+
+1. **Şimdi: Bağ-Kur'u sor.** ALO 170 (SGK): 20/B belgesiyle uygulama geliri alınca 4/b Bağ-Kur kaydı açılır mı, prim gerekir mi, aile sağlık sigortası etkilenir mi? Vergi soruları için 189 (GİB). Cevap tarih ve görüşen kişiyle not alınır.
+2. **Uygulamayı bitir**, Apple ve Google hesaplarını aç:
+   - Apple Developer Program (Individual; iPhone'daki Apple Developer uygulamasından ~649,99 TL/yıl). Onaydan sonra App Store Connect > Business: Paid Apps sözleşmesi, vergi formu (bireysel: W-8BEN).
+   - Google Play Console kişisel hesap (tek seferlik ~25 USD, kimlik doğrulama). Yeni kişisel hesaplarda yayından önce kapalı test şartı var; güncel şart Console'da.
+3. **Yayına göndermeden hemen önce 20/B başvurusu** (erken yapılmaz: mükellefiyet kaydıyla Bağ-Kur primi başlayabilir). dijital.gib.gov.tr > "Sosyal İçerik Üreticiliği İstisna Belgesi Talebi", faaliyet: mobil cihaz uygulama geliştiriciliği.
+4. **Özel banka hesabı:** belgeyle sadece bu gelire ayrılmış TL hesap; başka para yatırılmaz. **1 ay içinde** Dijital Vergi Dairesi'nde "Sosyal İçerik Üreticiliği Banka Bilgileri Bildirimi" ile IBAN bildirilir.
+5. Bu hesap App Store Connect ve Play Console'a banka hesabı olarak girilir (ödeme gelmeden önce yeterli; ilk ödeme satıştan ~1-2 ay sonra).
+6. Apple **Small Business Program** başvurusu (komisyon %15).
+
+**Yılda bir:** Ocak'ta 20/B üst sınırını kontrol et, Apple üyeliğini yenile, Bağ-Kur primi çıktıysa e-Devlet'ten borç kontrolü.
 
 ### 12.5 Şirkete geçiş sinyalleri
 Web'den doğrudan satış isteği, dershane/okul lisansı talebi veya 20/B sınırına yaklaşma. 29 yaş altıysa genç girişimci istisnası (2026: 400.000 TL) değerlendirilir.
