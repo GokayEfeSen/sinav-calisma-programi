@@ -21,12 +21,15 @@ Site de bunlara göre:
 - sınava geri sayım gösterir,
 - "bitirdiğim konular" takibi tutar.
 
-**Gelir:**
-1. Google'dan ücretsiz ziyaretçi ("YKS çalışma programı", "KPSS çalışma takvimi" gibi aramalar) + AdSense reklamı.
-2. İleride ücretli özellikler: ayrıntılı istatistik, deneme sınavı net takibi, programı PDF olarak indirme.
-3. İleride: öğrenci koçlarına ve dershanelere toplu kullanım (birden fazla öğrenciyi takip etme).
+**Gelir (Aralık 2026'da revize edildi, bkz. Bölüm 12):**
+Birinci öncelik: para kazanmak **ve vergi/resmî işlerle en az uğraşmak.** Bu yüzden:
+1. **Ücretli kısım mobil uygulamada** satılır: iOS'ta Apple In-App Purchase, Android'de Google Play Billing (premium abonelik). Şirket kurmadan, GVK mükerrer 20/B istisnasıyla (özel banka hesabı, %15 stopajı banka keser, beyanname/fatura yok).
+2. **Web sitesi ücretsiz kalır:** program oluşturucu, konu takibi ve SEO sayfaları Google'dan ziyaretçi çeker ve kullanıcıyı uygulamaya yönlendirir ("uygulamayı indir").
+3. **Web'de ödeme alınmaz** (iyzico, PayTR vb. yok): bunlar vergi levhası yani şirket ister.
+4. **AdSense beklemede:** web reklam geliri 20/B kapsamında değil; başvurmadan önce mali müşavire sorulacak.
+5. Koç/dershane için: koçlar uygulama içinden (mağaza ödemesiyle) "koç paketi" alabilir. Dershane/okula **faturalı lisans** ancak şirket kurulduktan sonra.
 
-**Beklenti:** Hızlı para işi değil. Sınav dönemlerine göre trafik dalgalanır (yaz sonu ve sınav öncesi aylar yoğundur). Web sitesi tutarsa mobil uygulaması yapılacak.
+**Beklenti:** Hızlı para işi değil. Sınav dönemlerine göre trafik dalgalanır (yaz sonu ve sınav öncesi aylar yoğundur). Web sitesi trafik toplar, gelir uygulamadan gelir.
 
 ---
 
@@ -84,7 +87,7 @@ Her sayfada SSS (4–6 soru) ve `FAQPage` yapılandırılmış verisi (JSON-LD).
 
 ### 4.5 Genel sayfalar
 - Ana sayfa
-- Gizlilik Politikası (AdSense için zorunlu; çerez ve localStorage kullanımı belirtilmeli)
+- Gizlilik Politikası (çerez ve localStorage kullanımı belirtilmeli; ileride reklam eklenirse güncellenir)
 - Hakkımızda, İletişim
 - `sitemap.xml`, `robots.txt`
 
@@ -172,7 +175,10 @@ sinav-calisma-programi/
 1. **Hafta 1:** Proje yapısı, tasarım, `sinavlar.js` (önce sadece YKS-TYT), planlayıcı + testleri.
 2. **Hafta 2:** Program sayfası, konu takibi, geri sayım, yazdırma görünümü.
 3. **Hafta 3:** KPSS ve LGS'yi ekle, içerik sayfaları, gizlilik/iletişim, sitemap, yayınlama.
-4. **Sonrası:** Google Search Console, yeni içerik sayfaları, deneme neti takibi, AdSense başvurusu. Tutarsa mobil uygulama (Expo).
+4. **Şimdi (web):** Google Search Console takibi, YKS-AYT, yeni içerik sayfaları. Site adına karar + iletişim e-postası. Web'e "Uygulama yakında" alanı (uygulama çıkınca mağaza linkleri).
+5. **Mobil uygulama (Expo, iOS + Android):** web'deki ücretsiz özellikler + premium (Bölüm 12.2). `planlayici.js` ve `sinavlar.js` uygulamada da kullanılır; bu yüzden saf ve DOM'suz kalmalı.
+6. **Resmî işler (proje sahibi yapar, Bölüm 12.4):** mali müşavir görüşmesi → 20/B belgesi + özel banka hesabı → mağaza hesapları.
+7. **Sonra:** gelir büyüyünce şirket (web satışı, dershane lisansı). AdSense yalnızca müşavir onayından sonra.
 
 ---
 
@@ -183,7 +189,45 @@ sinav-calisma-programi/
 - Bilmediğin bilgiyi uydurma; özellikle sınav tarihlerini. Emin değilsen işaretle ve kaynağını söyle.
 - Dosya veya klasör silmeden önce sor.
 - Şifre ve API anahtarlarını asla dosyalara yazma; gerekirse `.env` (git'e eklenmeden) öner ve değeri proje sahibine bırak.
-- Hesap açma, AdSense veya hosting kaydı gibi işlemleri **proje sahibi kendisi yapar.**
+- Hesap açma, AdSense, hosting, Apple/Google geliştirici hesabı, vergi dairesi ve banka işlemlerini **proje sahibi kendisi yapar.**
+- Vergi konusunda kesin hüküm verme; "mali müşavire teyit ettir" de.
+- Web sitesine ödeme sistemi, "satın al" butonu veya fiyat ekleme; uygulamada web'e satış yönlendirmesi koyma (Bölüm 12.3).
 - GitHub'a gönderme (push), yayınlama veya ücretli bir şey seçmeden önce sor.
 - İçerik özgün olsun; başka sitelerden metin veya soru kopyalanmasın.
 - Her özellik bitince: test et, tarayıcıda göster, kısa bir özet ver.
+
+---
+
+## 12. Gelir modeli ve resmî işler (en az bürokrasi)
+
+> Kaynak: proje sahibinin "Türkiye'de bireysel geliştirici olarak uygulamadan para kazanma" rehberi (Aralık 2026). Tutarlar her yıl değişir; vergi kararlarından önce mali müşavire teyit ettirilir. Bu bölüm danışmanlık değildir.
+
+### 12.1 Neden bu model?
+| Yol | Şirket gerekir mi? | Not |
+|---|---|---|
+| Uygulama içi satış (Apple IAP / Google Play Billing) | **Hayır** | 20/B istisnası: özel banka hesabı, %15 stopaj, 2026 sınırı 5.300.000 TL. Fatura ve KDV'yi mağaza halleder. Komisyon %15 (Apple'da Small Business Program'a başvurulmalı). |
+| Web'den kartla satış (iyzico, PayTR) | **Evet** | Vergi levhası, e-arşiv fatura, ETBİS, mesafeli satış sözleşmesi, muhasebeci, Bağ-Kur. |
+| Dershane/okula faturalı lisans | **Evet** | 20/B kapsamı dışında. |
+| Web reklamı (AdSense) | Belirsiz | 20/B dışında; müşavire sorulacak. |
+
+### 12.2 Ücretsiz / premium ayrımı
+- **Ücretsiz (web + uygulama):** program oluşturma, konu takibi, geri sayım, yazdırma. Site Google'dan trafik çekmeye devam etmeli; ücretsiz kısım kısılmaz.
+- **Premium (sadece uygulamada, mağaza ödemesiyle):** ayrıntılı istatistik, deneme sınavı net takibi ve grafiği, hatırlatma bildirimleri, birden fazla program, ileride koç paketi (birkaç öğrenciyi takip).
+- Hesap açma yine yok: satın alma mağaza hesabına bağlıdır ("satın alımları geri yükle"). Bu, Bölüm 6'daki KVKK kararını korur.
+
+### 12.3 Mağaza kuralları (uygulama yazılırken)
+- Dijital içerik/abonelik yalnızca IAP / Play Billing ile satılır. Uygulamada "web'den daha ucuza al" gibi link veya buton olmaz (App Review Guidelines 3.1.1).
+- Uygulama 13 yaş ve üstüne yönelik olur, Apple **Kids** kategorisine konmaz. LGS kitlesi reşit olmadığı için Google Play'deki hedef kitle/Aileler politikası yayın öncesi kontrol edilir; gerekirse satın alma ekranı bir ebeveyn onayı adımının arkasına konur.
+- Gizlilik politikası ve kullanım koşulları uygulamada ve mağaza sayfasında bulunur.
+- Fiyatlar TL ve KDV dahil gösterilir; KDV'yi mağaza hesaplar.
+
+### 12.4 Proje sahibinin yapacağı resmî işler (sırayla)
+1. Mali müşavirle bir görüşme: 20/B, Bağ-Kur durumu, AdSense geliri, sınır takibi.
+2. İnteraktif Vergi Dairesi'nden 20/B istisna belgesi → bu belgeyle özel banka hesabı.
+3. Apple Developer Program (Individual; iPhone'daki Apple Developer uygulamasından ~649,99 TL/yıl) + Small Business Program başvurusu.
+4. Google Play Console (tek seferlik ~25 USD, kimlik doğrulaması).
+5. App Store Connect'te Paid Apps sözleşmesi; iki mağazaya da **20/B özel hesabı** banka hesabı olarak girilir.
+
+### 12.5 Şirkete geçiş sinyalleri
+Web'den doğrudan satış isteği, dershane/okul lisansı talebi veya 20/B sınırına yaklaşma. 29 yaş altıysa genç girişimci istisnası (2026: 400.000 TL) değerlendirilir.
+
