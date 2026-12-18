@@ -11,13 +11,18 @@ export default function HakkindaEkrani() {
       <Kart>
         <Baslik>Verilerin sende kalır</Baslik>
         <Text style={ortakStil.yazi}>
-          Hesap açman gerekmez. Programın ve işaretlediğin konular sadece bu telefonda saklanır; hiçbir sunucuya
-          gönderilmez. Uygulamayı silersen bu veriler de silinir.
+          Hesap açman gerekmez. Programın, işaretlediğin konular ve deneme sonuçların sadece bu telefonda
+          saklanır; hiçbir sunucuya gönderilmez. Uygulamayı silersen bu veriler de silinir.
         </Text>
         <Buton
           yazi="Gizlilik politikası"
           ikincil
           onPress={() => Linking.openURL(`${WEB_SITESI}gizlilik-politikasi/`)}
+        />
+        <Buton
+          yazi="Kullanım koşulları"
+          ikincil
+          onPress={() => Linking.openURL(`${WEB_SITESI}kullanim-kosullari/`)}
         />
       </Kart>
 
@@ -31,7 +36,10 @@ export default function HakkindaEkrani() {
             <Text style={ortakStil.soluk}>Kaynak: {s.tarihKaynak}</Text>
           </Text>
         ))}
-        <Text style={ortakStil.soluk}>Son güncelleme: {SON_GUNCELLEME}</Text>
+        <Text style={ortakStil.soluk}>
+          Son güncelleme: {SON_GUNCELLEME}. Kesin bilgi için ÖSYM ve MEB'in resmî duyurularına bak. Bu uygulama
+          ÖSYM ya da MEB ile bağlantılı değildir.
+        </Text>
       </Kart>
 
       <Kart>
@@ -40,6 +48,7 @@ export default function HakkindaEkrani() {
           Çalışma programı rehberleri ve konu listeleri web sitemizde de var.
         </Text>
         <Buton yazi="Siteyi aç" ikincil onPress={() => Linking.openURL(WEB_SITESI)} />
+        <Buton yazi="İletişim" ikincil onPress={() => Linking.openURL(`${WEB_SITESI}iletisim/`)} />
       </Kart>
 
       <Text style={ortakStil.soluk}>Sürüm {Constants.expoConfig?.version ?? ''}</Text>

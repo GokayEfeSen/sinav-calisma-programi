@@ -19,17 +19,23 @@ Yani bir sınav tarihini veya konuyu `src/js/sinavlar.js` içinde düzeltince he
 
 ```
 mobil/
-├── src/app/          ← ekranlar (her dosya bir sekme)
-│   ├── _layout.tsx   ← alttaki sekmeler
-│   ├── index.tsx     ← Program: form + haftalık program + geri sayım
-│   ├── konular.tsx   ← Konu takibi
-│   ├── premium.tsx   ← Premium tanıtımı (satın alma henüz bağlı değil)
-│   └── hakkinda.tsx  ← Gizlilik, sınav tarihleri ve kaynakları
-├── src/bilesenler.tsx ← kart, buton gibi ortak parçalar
-├── src/ortak.ts       ← web sitesindeki ortak kodu buraya bağlar
-├── src/tema.ts        ← renkler
-├── app.json           ← uygulamanın adı, simgesi vb.
-└── metro.config.js    ← ../src/js klasörünü pakete dahil eder
+├── src/app/                ← ekranlar
+│   ├── _layout.tsx         ← en dış iskelet (premium durumu, sayfa başlıkları)
+│   ├── (sekmeler)/         ← alttaki sekmeler: Program, Konular, Premium, Hakkında
+│   ├── denemeler.tsx       ← premium: deneme neti takibi ve grafik
+│   ├── istatistik.tsx      ← premium: ders ders istatistik
+│   ├── hatirlatma.tsx      ← premium: günlük bildirim
+│   └── programlar.tsx      ← premium: birden fazla program
+├── src/premium/            ← abonelik: ürün kimlikleri (ayarlar.ts) ve mağaza bağlantısı
+├── src/uygulamaVerisi.ts   ← sadece uygulamaya ait kayıtlar (denemeler, programlar...)
+├── src/yedek.ts            ← yedek dosyası kaydetme / yükleme
+├── src/hatirlatma.ts       ← bildirim zamanlama
+├── src/bilesenler.tsx      ← kart, buton gibi ortak parçalar
+├── src/ortak.ts            ← web sitesindeki ortak kodu buraya bağlar
+├── app.json                ← uygulamanın adı, kimliği, simgesi, izinleri
+├── eas.json                ← mağaza paketi ayarları
+├── YAYIN.md                ← mağazaya gönderme rehberi ve mağaza metinleri
+└── metro.config.js         ← ../src/js klasörünü pakete dahil eder
 ```
 
 ## Telefonunda denemek (ücretsiz, hesap gerekmez)
@@ -56,9 +62,12 @@ Bilgisayarda tarayıcıda görmek için: `npx expo start --web`.
 npm run typecheck   # TypeScript hatası var mı?
 ```
 
-## Henüz yapılmayanlar
+## Expo Go'da premium
 
-- **Uygulama adı ve simgesi:** şimdilik geçici ("Sınav Çalışma Programı", Expo'nun varsayılan simgesi).
-- **Premium satın alma:** App Store / Google Play ödemesi; Apple ve Google geliştirici hesapları açılınca bağlanacak.
-  Kural: fiyat mağazadan okunur, web'e satış linki konmaz (CLAUDE.md 12.3).
-- **Mağaza paketi:** Expo'nun EAS hizmetiyle yapılacak (ücretsiz Expo hesabı gerekir; o adımdan önce sorulacak).
+Satın alma Expo Go'da çalışmaz (mağaza modülü yalnızca gerçek pakette vardır). Geliştirme sırasında
+Premium sekmesinin altında **"Geliştirici: premium'u aç"** düğmesi çıkar; premium ekranları bununla denenir.
+Bu düğme mağazaya giden pakette yoktur.
+
+## Yayın
+
+Mağazaya gönderme adımları, abonelik ürünleri ve mağaza metinleri: [`YAYIN.md`](YAYIN.md).

@@ -16,6 +16,8 @@ export const SINAVLAR = {
     tarihDogrulandi: true,
     // Sınav süresi ve soru sayıları: ÖSYM YKS kılavuzu (2026). 2027 kılavuzu çıkınca DOĞRULANMALI.
     sureDakika: 165,
+    // Net hesabı: 4 yanlış 1 doğruyu götürür. Kaynak: ÖSYM YKS kılavuzu (puanlama bölümü). 2027 kılavuzundan DOĞRULANMALI
+    yanlisGoturu: 4,
     soruSayilariDogrulandi: false,
     // Konu listeleri TASLAK: MEB ortaöğretim programı ve ÖSYM kılavuzuna göre gözden geçirilmeli. DOĞRULANMALI
     konularTaslak: true,
@@ -110,6 +112,8 @@ export const SINAVLAR = {
     // Ders bazında dağılım (Türkçe 30, Matematik 30, Tarih 27, Coğrafya 18, Vatandaşlık 9, Güncel 6)
     // kılavuzdaki Tablo-1'den okunamadı. DOĞRULANMALI
     sureDakika: 130,
+    // Net hesabı: 4 yanlış 1 doğruyu götürür. Kaynak: ÖSYM KPSS kılavuzu (puanlama bölümü). 2027 kılavuzundan DOĞRULANMALI
+    yanlisGoturu: 4,
     soruSayilariDogrulandi: false,
     konularTaslak: true, // DOĞRULANMALI: ÖSYM KPSS kılavuzuna göre gözden geçirilmeli
     dersler: [
@@ -175,6 +179,8 @@ export const SINAVLAR = {
     // 2027 kılavuzu henüz yayımlanmadı. Ders bazında dağılım (Türkçe 20, İnkılap 10, Din 10,
     // Yabancı Dil 10, Matematik 20, Fen 20) DOĞRULANMALI
     sureDakika: 155,
+    // Net hesabı: 3 yanlış 1 doğruyu götürür. Kaynak: MEB LGS e-kılavuzu (puanlama). 2027 kılavuzundan DOĞRULANMALI
+    yanlisGoturu: 3,
     soruSayilariDogrulandi: false,
     konularTaslak: true, // DOĞRULANMALI: MEB 8. sınıf öğretim programlarına göre gözden geçirilmeli
     dersler: [

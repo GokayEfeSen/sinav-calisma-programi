@@ -2,7 +2,7 @@
 // Program her açılışta BUGÜNDEN itibaren yeniden hesaplanır (web sitesiyle aynı davranış).
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { Baslik, Buton, Ekran, GeriSayim, Kart, Not, Secim, Yazi, stil as ortakStil } from '@/bilesenler';
 import {
@@ -279,6 +279,18 @@ function ProgramGorunumu({ ayarlar, duzenle }: { ayarlar: Ayarlar; duzenle: () =
       {sinav.konularTaslak && (
         <Text style={ortakStil.soluk}>Konu listesi taslaktır; MEB ve ÖSYM müfredatına göre gözden geçirilmektedir.</Text>
       )}
+      <Buton
+        yazi="Bu haftayı paylaş"
+        ikincil
+        onPress={() => {
+          const satirlar = h.gunler.map((g) =>
+            g.dinlenme
+              ? `${g.gunAdi}, ${tarihYazi(g.tarih, false)}: Dinlenme`
+              : `${g.gunAdi}, ${tarihYazi(g.tarih, false)}:\n${g.oturumlar.map((ot) => `  • ${ot.ders} – ${ot.konu} (${sureYazi(ot.dakika)})`).join('\n')}`,
+          );
+          Share.share({ message: `${sinav.ad} · ${h.no}. hafta çalışma programım\n\n${satirlar.join('\n\n')}` }).catch(() => {});
+        }}
+      />
       <Buton yazi="Ayarları değiştir" ikincil onPress={duzenle} />
     </Ekran>
   );
