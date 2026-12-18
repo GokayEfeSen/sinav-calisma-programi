@@ -3,10 +3,11 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Baslik, Buton, Ekran, IlerlemeCubugu, Kart, Not, Secim, stil as ortakStil } from '@/bilesenler';
-import { SINAVLAR, bitenKonular, konuAnahtari, konuIsaretle, veriOku, yedekMetni } from '@/ortak';
+import { SINAVLAR, bitenKonular, konuAnahtari, konuIsaretle, veriOku } from '@/ortak';
+import { yedegiPaylas, yedekDosyasiSec, yedegiYukle } from '@/yedek';
 import { Bosluk, Renk } from '@/tema';
 
 type Sinav = (typeof SINAVLAR)[keyof typeof SINAVLAR];
@@ -21,6 +22,7 @@ export default function KonularEkrani() {
   const [sinavId, setSinavId] = useState<string>(SINAV_LISTESI[0].id);
   const [biten, setBiten] = useState<Set<string>>(new Set());
   const [acik, setAcik] = useState<Record<string, boolean>>({});
+  const [mesaj, setMesaj] = useState<{ metin: string; hata?: boolean } | null>(null);
 
   // Sekmeye gelince: programda seçilen sınavla aç ve işaretleri oku.
   useFocusEffect(
@@ -119,16 +121,53 @@ export default function KonularEkrani() {
       )}
 
       <Not>
-        İşaretlerin sadece bu telefonda saklanır. Uygulamayı silersen gider. Yedek almak için aşağıdaki
-        düğmeyle yedeği kendine (ör. not uygulamasına veya e-postana) gönderebilirsin.
+        Programın ve işaretlerin sadece bu telefonda saklanır. Uygulamayı silersen gider. Telefon değiştirmeden
+        önce yedek dosyasını kaydet (ör. Dosyalar'a ya da kendi e-postana), yeni telefonda "Yedeği yükle" ile geri al.
       </Not>
       <Buton
-        yazi="Yedeği paylaş"
+        yazi="Yedeği kaydet / paylaş"
         ikincil
-        onPress={() => {
-          Share.share({ message: yedekMetni() }).catch(() => {});
+        onPress={async () => {
+          try {
+            await yedegiPaylas();
+          } catch {
+            setMesaj({ metin: 'Yedek dosyası oluşturulamadı.', hata: true });
+          }
         }}
       />
+      <Buton
+        yazi="Yedeği yükle"
+        ikincil
+        onPress={async () => {
+          setMesaj(null);
+          try {
+            const metin = await yedekDosyasiSec();
+            if (metin === null) return;
+            Alert.alert(
+              'Yedek yüklensin mi?',
+              'Bu telefondaki program ayarların ve konu işaretlerin yedektekilerle değiştirilir.',
+              [
+                { text: 'Vazgeç', style: 'cancel' },
+                {
+                  text: 'Yükle',
+                  onPress: () => {
+                    try {
+                      yedegiYukle(metin);
+                      setBiten(bitenKonular(sinavId));
+                      setMesaj({ metin: 'Yedek yüklendi.' });
+                    } catch (hata) {
+                      setMesaj({ metin: hata instanceof Error ? hata.message : 'Yedek yüklenemedi.', hata: true });
+                    }
+                  },
+                },
+              ],
+            );
+          } catch {
+            setMesaj({ metin: 'Dosya okunamadı.', hata: true });
+          }
+        }}
+      />
+      {mesaj && <Not hata={mesaj.hata}>{mesaj.metin}</Not>}
     </Ekran>
   );
 }

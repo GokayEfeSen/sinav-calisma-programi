@@ -3,7 +3,9 @@
 // - planlayici.js : haftalık programı hesaplayan saf fonksiyonlar
 // - depolama.js   : kayıt (telefonda localStorage benzeri bir depoya yazar, bkz. app/_layout.tsx)
 // - ortak.js      : tarih ve süre yazım yardımcıları
-export { SINAVLAR, SON_GUNCELLEME } from '@ortak/sinavlar.js';
+import { SINAVLAR } from '@ortak/sinavlar.js';
+export { SINAVLAR };
+export { SON_GUNCELLEME } from '@ortak/sinavlar.js';
 import { programOlustur as _programOlustur } from '@ortak/planlayici.js';
 export { kalanGun } from '@ortak/planlayici.js';
 import { veriOku as _veriOku } from '@ortak/depolama.js';
@@ -13,6 +15,7 @@ export {
   bitenKonular,
   konuAnahtari,
   yedekMetni,
+  yedektenYukle,
 } from '@ortak/depolama.js';
 export { bugunMetni, tarihYazi, sureYazi } from '@ortak/ortak.js';
 
@@ -68,4 +71,18 @@ export function programOlustur(girdi: Parameters<typeof _programOlustur>[0]): Pl
 
 export function veriOku(): { ayarlar: Ayarlar | null; bitenKonular: Record<string, string[]> } {
   return _veriOku();
+}
+
+export type Sinav = (typeof SINAVLAR)[keyof typeof SINAVLAR];
+export const SINAV_LISTESI = Object.values(SINAVLAR) as Sinav[];
+export const KISA_AD: Record<string, string> = { tyt: 'TYT', kpss: 'KPSS', lgs: 'LGS' };
+
+/** id'ye göre sınav; bilinmeyen id için ilk sınav. */
+export function sinavBul(id: string | undefined | null): Sinav {
+  return (id && (SINAVLAR as Record<string, Sinav>)[id]) || SINAV_LISTESI[0];
+}
+
+/** Programda seçili sınav (yoksa ilk sınav). */
+export function seciliSinav(): Sinav {
+  return sinavBul(veriOku().ayarlar?.sinavId);
 }
