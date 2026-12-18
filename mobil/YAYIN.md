@@ -9,8 +9,8 @@ Kod tarafı hazır; aşağıdaki adımlar hesaplar açıldıktan sonra sırayla 
 
 | Konu | Şu anki değer | Not |
 |---|---|---|
-| Uygulama adı | `Sınav Çalışma Programı` (geçici) | `app.json > expo.name`. Ana ekranda uzun adlar kesilir (yaklaşık 12 harf). Mağaza adı en fazla 30 karakter. |
-| Uygulama kimliği | `com.gokayefesen.sinavprogrami` | `app.json` (ios.bundleIdentifier, android.package) ve `src/premium/ayarlar.ts` (ANDROID_PAKET_ADI). **İlk yüklemeden sonra değiştirilemez.** Ad değişecekse önce bu değişmeli. |
+| Uygulama adı | `Program Defteri` (kesin, 18.12.2026) | `app.json > expo.name`. Ana ekranda uzun adlar kesilir (yaklaşık 12 harf). Mağaza adı en fazla 30 karakter. |
+| Uygulama kimliği | `com.gokayefesen.programdefteri` | `app.json` (ios.bundleIdentifier, android.package) ve `src/premium/ayarlar.ts` (ANDROID_PAKET_ADI). **İlk yüklemeden sonra değiştirilemez.** Ad değişecekse önce bu değişmeli. |
 | Simge | Geçici (mavi zemin, takvim + onay) | `assets/images/`. Yeniden üretmek için `python3 araclar/simge-uret.py assets/images`. |
 | İletişim e-postası | Yok | İki mağaza da destek e-postası ister. Sitedeki İletişim sayfasına da yazılmalı. |
 | Abonelik fiyatları | Belirlenmedi | Mağazada girilir, koda yazılmaz. |
@@ -60,7 +60,7 @@ Satın alma Expo Go'da çalışmaz; EAS ile derlenmiş pakette çalışır.
 
 ## 3. Mağaza sayfası metinleri (taslak)
 
-**Ad (en fazla 30 karakter):** Sınav Çalışma Programı
+**Ad (en fazla 30 karakter):** Program Defteri: YKS KPSS LGS
 
 **Alt başlık / kısa açıklama:**
 - App Store alt başlık (30): `YKS, KPSS, LGS haftalık plan`

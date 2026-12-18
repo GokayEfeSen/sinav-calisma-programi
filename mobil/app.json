@@ -1,15 +1,15 @@
 {
   "expo": {
-    "name": "Sınav Çalışma Programı",
-    "slug": "sinav-calisma-programi",
+    "name": "Program Defteri",
+    "slug": "program-defteri",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "sinavprogrami",
+    "scheme": "programdefteri",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.gokayefesen.sinavprogrami",
+      "bundleIdentifier": "com.gokayefesen.programdefteri",
       "buildNumber": "1",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
@@ -24,7 +24,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.gokayefesen.sinavprogrami",
+      "package": "com.gokayefesen.programdefteri",
       "versionCode": 1,
       "permissions": [
         "com.android.vending.BILLING",

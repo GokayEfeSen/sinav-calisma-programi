@@ -18,4 +18,4 @@ export const PREMIUM_SATISI_ACIK = true;
 
 // Android'de "Aboneliği yönet" düğmesi Play Store'daki abonelik sayfasını açmak için paket adını ister.
 // app.json'daki android.package ile AYNI olmalı.
-export const ANDROID_PAKET_ADI = 'com.gokayefesen.sinavprogrami';
+export const ANDROID_PAKET_ADI = 'com.gokayefesen.programdefteri';
