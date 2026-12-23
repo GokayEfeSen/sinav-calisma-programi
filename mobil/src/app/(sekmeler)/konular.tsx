@@ -5,20 +5,22 @@ import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Baslik, Buton, Ekran, IlerlemeCubugu, Kart, Not, Secim, stil as ortakStil } from '@/bilesenler';
-import { SINAVLAR, bitenKonular, konuAnahtari, konuIsaretle, veriOku } from '@/ortak';
+import { Baslik, Buton, Ekran, IlerlemeCubugu, Kart, Not, Secim, useOrtakStil } from '@/bilesenler';
+import { KISA_AD, SINAVLAR, bitenKonular, konuAnahtari, konuIsaretle, veriOku } from '@/ortak';
 import { yedegiPaylas, yedekDosyasiSec, yedegiYukle } from '@/yedek';
-import { Bosluk, Renk } from '@/tema';
+import { Bosluk, stilOlustur, useRenk } from '@/tema';
 
 type Sinav = (typeof SINAVLAR)[keyof typeof SINAVLAR];
 const SINAV_LISTESI = Object.values(SINAVLAR) as Sinav[];
-const KISA_AD: Record<string, string> = { tyt: 'TYT', kpss: 'KPSS', lgs: 'LGS' };
 
 function yuzde(biten: number, toplam: number) {
   return toplam ? Math.round((biten / toplam) * 100) : 0;
 }
 
 export default function KonularEkrani() {
+  const R = useRenk();
+  const stil = useStil();
+  const ortakStil = useOrtakStil();
   const [sinavId, setSinavId] = useState<string>(SINAV_LISTESI[0].id);
   const [biten, setBiten] = useState<Set<string>>(new Set());
   const [acik, setAcik] = useState<Record<string, boolean>>({});
@@ -89,7 +91,7 @@ export default function KonularEkrani() {
                   {dersSayi}/{d.konular.length} · %{yuzde(dersSayi, d.konular.length)}
                 </Text>
               </View>
-              <Ionicons name={acikMi ? 'chevron-up' : 'chevron-down'} size={22} color={Renk.soluk} />
+              <Ionicons name={acikMi ? 'chevron-up' : 'chevron-down'} size={22} color={R.soluk} />
             </Pressable>
             <IlerlemeCubugu yuzde={yuzde(dersSayi, d.konular.length)} />
             {acikMi &&
@@ -106,9 +108,9 @@ export default function KonularEkrani() {
                     <Ionicons
                       name={isaretli ? 'checkbox' : 'square-outline'}
                       size={24}
-                      color={isaretli ? Renk.basari : '#8c959f'}
+                      color={isaretli ? R.basari : R.secimCizgi}
                     />
-                    <Text style={[ortakStil.yazi, { flex: 1 }, isaretli && { color: Renk.soluk }]}>{k}</Text>
+                    <Text style={[ortakStil.yazi, { flex: 1 }, isaretli && { color: R.soluk }]}>{k}</Text>
                   </Pressable>
                 );
               })}
@@ -172,7 +174,7 @@ export default function KonularEkrani() {
   );
 }
 
-const stil = StyleSheet.create({
+const useStil = stilOlustur((R) => StyleSheet.create({
   dersBaslik: { flexDirection: 'row', alignItems: 'center', gap: Bosluk.m, minHeight: 44 },
   konu: {
     flexDirection: 'row',
@@ -181,4 +183,4 @@ const stil = StyleSheet.create({
     minHeight: 44,
     paddingVertical: 4,
   },
-});
+}));

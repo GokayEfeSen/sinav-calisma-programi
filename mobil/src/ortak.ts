@@ -3,8 +3,7 @@
 // - planlayici.js : haftalık programı hesaplayan saf fonksiyonlar
 // - depolama.js   : kayıt (telefonda localStorage benzeri bir depoya yazar, bkz. app/_layout.tsx)
 // - ortak.js      : tarih ve süre yazım yardımcıları
-import { SINAVLAR } from '@ortak/sinavlar.js';
-export { SINAVLAR };
+import { SINAVLAR as _SINAVLAR } from '@ortak/sinavlar.js';
 export { SON_GUNCELLEME } from '@ortak/sinavlar.js';
 import { programOlustur as _programOlustur } from '@ortak/planlayici.js';
 export { kalanGun } from '@ortak/planlayici.js';
@@ -18,6 +17,24 @@ export {
   yedektenYukle,
 } from '@ortak/depolama.js';
 export { bugunMetni, tarihYazi, sureYazi } from '@ortak/ortak.js';
+
+// sinavlar.js düz JavaScript; sınavın biçimini TypeScript'e burada anlatıyoruz.
+export type Ders = { id: string; ad: string; soruSayisi: number; konular: string[] };
+export type Sinav = {
+  id: string;
+  ad: string;
+  tarih: string;
+  aytTarih?: string; // YKS alanlarında AYT/YDT günü (program TYT gününe göre yapılır)
+  tarihYili: number;
+  tarihKaynak: string;
+  tarihDogrulandi: boolean;
+  sureDakika: number;
+  yanlisGoturu: number;
+  soruSayilariDogrulandi: boolean;
+  konularTaslak: boolean;
+  dersler: Ders[];
+};
+export const SINAVLAR = _SINAVLAR as Record<string, Sinav>;
 
 export type Zorluk = 'iyi' | 'orta' | 'zayif';
 
@@ -76,9 +93,16 @@ export function veriOku(): { ayarlar: Ayarlar | null; bitenKonular: Record<strin
   return _veriOku();
 }
 
-export type Sinav = (typeof SINAVLAR)[keyof typeof SINAVLAR];
 export const SINAV_LISTESI = Object.values(SINAVLAR) as Sinav[];
-export const KISA_AD: Record<string, string> = { tyt: 'TYT', kpss: 'KPSS', lgs: 'LGS' };
+export const KISA_AD: Record<string, string> = {
+  tyt: 'TYT',
+  'yks-say': 'YKS SAY',
+  'yks-ea': 'YKS EA',
+  'yks-soz': 'YKS SÖZ',
+  'yks-dil': 'YKS DİL',
+  kpss: 'KPSS',
+  lgs: 'LGS',
+};
 
 /** id'ye göre sınav; bilinmeyen id için ilk sınav. */
 export function sinavBul(id: string | undefined | null): Sinav {

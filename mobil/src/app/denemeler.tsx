@@ -3,10 +3,10 @@
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { Baslik, Buton, Ekran, Kart, Not, Secim, stil as ortakStil } from '@/bilesenler';
+import { Baslik, CubukGrafik, Buton, Ekran, Kart, Not, Secim, useOrtakStil } from '@/bilesenler';
 import { KISA_AD, SINAV_LISTESI, bugunMetni, seciliSinav, sinavBul, tarihYazi, type Sinav } from '@/ortak';
 import { PremiumGerekli } from '@/premium/PremiumGerekli';
-import { Bosluk, Renk } from '@/tema';
+import { Bosluk, stilOlustur, useRenk } from '@/tema';
 import { net, uygulamaVerisiGuncelle, uygulamaVerisiOku, yeniId, type DenemeSonucu } from '@/uygulamaVerisi';
 
 export default function DenemelerEkrani() {
@@ -24,6 +24,9 @@ export function toplamNet(d: DenemeSonucu, sinav: Sinav) {
 }
 
 function Denemeler() {
+  const R = useRenk();
+  const stil = useStil();
+  const ortakStil = useOrtakStil();
   const [sinavId, setSinavId] = useState(() => seciliSinav().id);
   const [denemeler, setDenemeler] = useState(() => uygulamaVerisiOku().denemeler);
   const [ekleniyor, setEkleniyor] = useState(false);
@@ -72,7 +75,7 @@ function Denemeler() {
         {liste.length === 0 ? (
           <Text style={ortakStil.soluk}>Henüz deneme eklemedin. İlk denemeni ekleyince grafik burada görünecek.</Text>
         ) : (
-          <NetGrafigi degerler={liste.slice(-10).map((d) => ({ etiket: tarihYazi(d.tarih, false), deger: toplamNet(d, sinav) }))} />
+          <CubukGrafik aciklama="Son denemelerin toplam netleri" degerler={liste.slice(-10).map((d) => ({ etiket: tarihYazi(d.tarih, false), deger: toplamNet(d, sinav) }))} />
         )}
       </Kart>
 
@@ -98,7 +101,7 @@ function Denemeler() {
             );
           })}
           <Pressable onPress={() => sil(d.id)} accessibilityRole="button" style={{ alignSelf: 'flex-start', paddingVertical: 6 }}>
-            <Text style={{ color: Renk.hata, fontWeight: '600' }}>Sil</Text>
+            <Text style={{ color: R.hata, fontWeight: '600' }}>Sil</Text>
           </Pressable>
         </Kart>
       ))}
@@ -117,6 +120,8 @@ function DenemeFormu({
   kaydet: (d: DenemeSonucu) => void;
   vazgec: () => void;
 }) {
+  const stil = useStil();
+  const ortakStil = useOrtakStil();
   const [ad, setAd] = useState(`${sira}. ${KISA_AD[sinav.id] ?? ''} denemesi`.trim());
   const [degerler, setDegerler] = useState<Record<string, { dogru: string; yanlis: string }>>({});
   const [hata, setHata] = useState<string | null>(null);
@@ -181,55 +186,30 @@ function DenemeFormu({
   );
 }
 
-const CUBUK_BOYU = 130; // en yüksek çubuğun boyu (piksel)
-
-/** Basit çubuk grafik (ek kütüphane kullanmadan). */
-export function NetGrafigi({ degerler }: { degerler: { etiket: string; deger: number }[] }) {
-  const enBuyuk = Math.max(1, ...degerler.map((d) => d.deger));
-  return (
-    <View style={stil.grafik} accessible accessibilityLabel={`Son ${degerler.length} denemenin toplam netleri: ${degerler.map((d) => d.deger).join(', ')}`}>
-      {degerler.map((d, i) => (
-        <View key={i} style={stil.cubukKap}>
-          <Text style={stil.cubukDeger}>{Math.round(d.deger)}</Text>
-          <View style={[stil.cubuk, { height: Math.max(3, (Math.max(0, d.deger) / enBuyuk) * CUBUK_BOYU) }]} />
-          <Text style={stil.cubukEtiket} numberOfLines={1}>
-            {d.etiket}
-          </Text>
-        </View>
-      ))}
-    </View>
-  );
-}
-
-const stil = StyleSheet.create({
+const useStil = stilOlustur((R) => StyleSheet.create({
   basSatir: { flexDirection: 'row', alignItems: 'center', gap: Bosluk.m },
-  buyukNet: { fontSize: 28, fontWeight: '800', color: Renk.ana },
-  dersSatir: { flexDirection: 'row', gap: Bosluk.m, borderTopWidth: 1, borderTopColor: '#eef0f2', paddingTop: 6 },
+  buyukNet: { fontSize: 28, fontWeight: '800', color: R.ana },
+  dersSatir: { flexDirection: 'row', gap: Bosluk.m, borderTopWidth: 1, borderTopColor: R.ayirac, paddingTop: 6 },
   formSatir: { flexDirection: 'row', alignItems: 'center', gap: Bosluk.s },
   girdi: {
     borderWidth: 1,
-    borderColor: '#8c959f',
+    borderColor: R.secimCizgi,
     borderRadius: 8,
     paddingHorizontal: Bosluk.m,
     paddingVertical: 10,
     fontSize: 16,
-    color: Renk.yazi,
-    backgroundColor: '#fff',
+    color: R.yazi,
+    backgroundColor: R.kart,
   },
   kucukGirdi: {
     width: 56,
     minHeight: 44,
     borderWidth: 1,
-    borderColor: '#8c959f',
+    borderColor: R.secimCizgi,
     borderRadius: 8,
     textAlign: 'center',
     fontSize: 16,
-    color: Renk.yazi,
-    backgroundColor: '#fff',
+    color: R.yazi,
+    backgroundColor: R.kart,
   },
-  grafik: { flexDirection: 'row', alignItems: 'flex-end', gap: 6 },
-  cubukKap: { flex: 1, justifyContent: 'flex-end', alignItems: 'center' },
-  cubuk: { width: '70%', backgroundColor: Renk.ana, borderTopLeftRadius: 4, borderTopRightRadius: 4 },
-  cubukDeger: { fontSize: 12, color: Renk.yazi, fontWeight: '700', marginBottom: 2 },
-  cubukEtiket: { fontSize: 10, color: Renk.soluk, marginTop: 4 },
-});
+}));

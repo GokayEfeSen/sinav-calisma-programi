@@ -9,9 +9,6 @@ const ZORLUK_SECENEKLERI = [
   ['orta', 'Orta'],
   ['zayif', 'Zayıfım'],
 ];
-// Henüz eklenmemiş sınavlar listede pasif görünür.
-const YAKINDA = ['YKS - AYT (yakında)'];
-
 const form = document.getElementById('program-formu');
 const sinavSecim = document.getElementById('sinav');
 const tarihGirdi = document.getElementById('sinav-tarihi');
@@ -24,7 +21,6 @@ document.getElementById('son-guncelleme').textContent = SON_GUNCELLEME;
 
 // Sınav listesi
 for (const s of Object.values(SINAVLAR)) sinavSecim.append(el('option', { value: s.id, text: s.ad }));
-for (const ad of YAKINDA) sinavSecim.append(el('option', { disabled: '', text: ad }));
 
 function seciliSinav() {
   return SINAVLAR[sinavSecim.value];
@@ -95,6 +91,7 @@ function sonucCiz(plan, sinav, ayarlar) {
   const ozet = document.getElementById('ozet');
   ozet.replaceChildren(
     el('li', { text: `${sinav.ad}, sınav tarihi ${tarihYazi(ayarlar.sinavTarihi)}` }),
+    sinav.aytTarih ? el('li', { text: `${sinav.aytTarih === sinav.tarih ? '' : `AYT/YDT günü ${tarihYazi(sinav.aytTarih)}. `}Program, TYT gününe kadar TYT ve alan derslerini birlikte planlar.` }) : null,
     el('li', { text: `${o.calismaGunu} çalışma günü, günde ${sureYazi(o.gunlukDakika)}` }),
     tekrarBaslangic ? el('li', { text: `${tarihYazi(tekrarBaslangic.tarih)} itibarıyla tekrar ve deneme dönemi başlıyor (${o.tekrarGunu} gün)` }) : null,
   );

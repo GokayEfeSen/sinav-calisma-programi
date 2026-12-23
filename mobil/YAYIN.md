@@ -72,13 +72,17 @@ Satın alma Expo Go'da çalışmaz; EAS ile derlenmiş pakette çalışır.
 Sınavına kaç gün kaldı, bu hafta hangi konuya çalışmalısın? Birkaç bilgiyi gir, sana özel haftalık çalışma programın hazır olsun.
 
 NASIL ÇALIŞIR?
-• Sınavını seç: YKS-TYT, KPSS Lisans (Genel Yetenek - Genel Kültür) ya da LGS.
+• Sınavını seç: YKS (TYT ya da TYT + AYT Sayısal, Eşit Ağırlık, Sözel, Dil), KPSS Lisans (Genel Yetenek - Genel Kültür) ya da LGS.
 • Günde kaç saat, haftada kaç gün çalışabileceğini yaz.
 • Her ders için "iyiyim / orta / zayıfım" seç.
 • Uygulama gün gün, konu konu programını çıkarsın.
 
 ÜCRETSİZ ÖZELLİKLER
 • Kişiye özel haftalık program: zayıf olduğun derslere daha çok süre.
+• Bugün ekranı: günün görevlerini işaretle, çalışma serini (🔥) koru, rozetler kazan.
+• Odak sayacı (Pomodoro): 25 dakika çalış, 5 dakika mola; süre bitince bildirim gelir.
+• Ana ekran widget'ı: sınavına kaç gün kaldığını telefonun ana ekranında gör.
+• Karanlık mod.
 • Son haftalar tekrar ve deneme sınavına ayrılır.
 • Sınava geri sayım: kalan gün, hafta ve çalışma saati.
 • Konu takibi: biten konuları işaretle, ilerleme yüzdeni gör.
@@ -86,7 +90,7 @@ NASIL ÇALIŞIR?
 
 PREMIUM (abonelik)
 • Deneme neti takibi ve gelişim grafiği.
-• Ders ders ayrıntılı istatistik.
+• Ders ders ayrıntılı istatistik ve haftalık odak süresi grafiği.
 • Günlük çalışma hatırlatması.
 • Birden fazla program kaydetme.
 
@@ -101,7 +105,7 @@ Gizlilik politikası: https://gokayefesen.github.io/sinav-calisma-programi/gizli
 ```
 
 **Anahtar kelimeler (App Store, 100 karakter):**
-`yks,tyt,kpss,lgs,çalışma programı,ders programı,konu takibi,deneme,net,sınav,geri sayım`
+`yks,tyt,ayt,kpss,lgs,çalışma programı,pomodoro,konu takibi,deneme,net,sınav,geri sayım`
 
 **Kategori:** Eğitim. **Apple'da "Kids" kategorisi SEÇİLMEZ.**
 
@@ -112,7 +116,19 @@ Gizlilik politikası: https://gokayefesen.github.io/sinav-calisma-programi/gizli
 - Destek e-postası: `iletisim@programdefteri.com.tr`
 
 **Ekran görüntüleri:** iPhone 6,9" (1320×2868 ya da 1290×2796) ve Android telefon; en az 3'er tane.
-Öneri: Program, haftalık görünüm, Konu takibi, Deneme netleri, Premium.
+Öneri: Bugün ekranı (seri + görevler), Program, Odak sayacı, Konu takibi, ana ekran widget'ı, Deneme netleri, Premium.
+
+## 3.1 Widget ve bildirimler hakkında notlar
+
+- **iOS widget'ı** `expo-widgets` ile yapıldı (henüz "alpha" bir Expo paketi). Uygulamayla aynı veriyi görmek için bir
+  **App Group** kullanır: `group.com.gokayefesen.programdefteri`. EAS Build bunu Apple Developer hesabında genelde
+  kendisi açar; açmazsa developer.apple.com > Identifiers'da hem uygulamaya hem `…programdefteri.ExpoWidgetsTarget`
+  kimliğine App Groups yeteneği eklenir.
+- **Android widget'ı** `react-native-android-widget` ile yapıldı; Android onu en az 30 dakikada bir kendisi günceller.
+- İkisi de bu konteynerde telefonda denenemedi. İlk TestFlight / kapalı test derlemesinde mutlaka kontrol edilmeli:
+  widget ekleniyor mu, sayı doğru mu, ertesi gün azalıyor mu. Sorun çıkarsa `app.json`'daki iki widget eklentisi
+  kaldırılıp uygulama widget'sız yayınlanabilir (diğer özellikler etkilenmez).
+- Odak sayacı, süre bitince **yerel bildirim** gönderir (sunucu yok). Bildirim izni ilk "Başla"da istenir.
 
 ## 4. Form cevapları
 

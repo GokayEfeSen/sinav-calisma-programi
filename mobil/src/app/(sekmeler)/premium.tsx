@@ -8,22 +8,25 @@ import { router, type Href } from 'expo-router';
 import { useState, type ComponentProps } from 'react';
 import { ActivityIndicator, Linking, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Baslik, Buton, Ekran, Kart, Not, stil as ortakStil } from '@/bilesenler';
+import { Baslik, Buton, Ekran, Kart, Not, useOrtakStil } from '@/bilesenler';
 import { WEB_SITESI } from '@/ortak';
 import { ABONELIKLER } from '@/premium/ayarlar';
 import { usePremium } from '@/premium/PremiumSaglayici';
-import { Bosluk, Renk } from '@/tema';
+import { Bosluk, stilOlustur, useRenk } from '@/tema';
 
 type IkonAdi = ComponentProps<typeof Ionicons>['name'];
 
 const OZELLIKLER: { ikon: IkonAdi; ad: string; aciklama: string; yol: Href }[] = [
   { ikon: 'trending-up-outline', ad: 'Deneme neti takibi', aciklama: 'Deneme netlerini gir, gelişimini grafikte gör.', yol: '/denemeler' },
-  { ikon: 'stats-chart-outline', ad: 'Ayrıntılı istatistik', aciklama: 'Ders ders ilerleme, programdaki süre dağılımı, net ortalamaları.', yol: '/istatistik' },
+  { ikon: 'stats-chart-outline', ad: 'Ayrıntılı istatistik', aciklama: 'Ders ders ilerleme, haftalık odak süresi grafiği, süre dağılımı, net ortalamaları.', yol: '/istatistik' },
   { ikon: 'notifications-outline', ad: 'Günlük hatırlatma', aciklama: 'Seçtiğin saatte "çalışma vakti" bildirimi.', yol: '/hatirlatma' },
   { ikon: 'albums-outline', ad: 'Birden fazla program', aciklama: 'Farklı sınavlar ya da ayarlar için programlarını kaydet, aralarında geç.', yol: '/programlar' },
 ];
 
 export default function PremiumEkrani() {
+  const R = useRenk();
+  const stil = useStil();
+  const ortakStil = useOrtakStil();
   const p = usePremium();
   const [secili, setSecili] = useState<string>(ABONELIKLER[0].id);
   const seciliPlan = p.planlar.find((x) => x.id === secili) ?? p.planlar[0];
@@ -47,7 +50,7 @@ export default function PremiumEkrani() {
                 <Text style={[ortakStil.yazi, { fontWeight: '700' }]}>{o.ad}</Text>
                 <Text style={ortakStil.soluk}>{o.aciklama}</Text>
               </View>
-            <Ionicons name="chevron-forward" size={20} color={Renk.soluk} />
+            <Ionicons name="chevron-forward" size={20} color={R.soluk} />
           </Pressable>
         ))}
         {p.magaza !== 'yok' && <Buton yazi="Aboneliği yönet" ikincil onPress={p.aboneligiYonet} />}
@@ -75,7 +78,7 @@ export default function PremiumEkrani() {
         ))}
       </Kart>
 
-      {p.magaza === 'baglaniyor' && <ActivityIndicator color={Renk.ana} />}
+      {p.magaza === 'baglaniyor' && <ActivityIndicator color={R.ana} />}
       {p.magaza === 'hazir' && seciliPlan && (
         <>
           <View style={{ gap: Bosluk.s }} accessibilityRole="radiogroup" accessibilityLabel="Abonelik planı">
@@ -144,37 +147,39 @@ export default function PremiumEkrani() {
 }
 
 function OzellikIkonu({ ad }: { ad: IkonAdi }) {
+  const R = useRenk();
+  const stil = useStil();
   return (
     <View style={stil.ikonKutu}>
-      <Ionicons name={ad} size={22} color={Renk.ana} />
+      <Ionicons name={ad} size={22} color={R.ana} />
     </View>
   );
 }
 
-const stil = StyleSheet.create({
+const useStil = stilOlustur((R) => StyleSheet.create({
   plan: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: Bosluk.m,
     borderWidth: 1,
-    borderColor: Renk.cizgi,
+    borderColor: R.cizgi,
     borderRadius: 8,
     padding: Bosluk.m,
     minHeight: 52,
-    backgroundColor: Renk.kart,
+    backgroundColor: R.kart,
   },
-  planSecili: { borderColor: Renk.ana, backgroundColor: Renk.anaAcik },
-  radyo: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: '#8c959f' },
-  radyoSecili: { borderColor: Renk.ana, borderWidth: 6 },
+  planSecili: { borderColor: R.ana, backgroundColor: R.anaAcik },
+  radyo: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: R.secimCizgi },
+  radyoSecili: { borderColor: R.ana, borderWidth: 6 },
   satir: { flexDirection: 'row', gap: Bosluk.m, alignItems: 'center' },
   ikonKutu: {
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: Renk.anaAcik,
+    backgroundColor: R.anaAcik,
     alignItems: 'center',
     justifyContent: 'center',
   },
   linkler: { flexDirection: 'row', justifyContent: 'center', gap: Bosluk.xl },
-  link: { color: Renk.ana, fontSize: 15, textDecorationLine: 'underline', paddingVertical: Bosluk.s },
-});
+  link: { color: R.ana, fontSize: 15, textDecorationLine: 'underline', paddingVertical: Bosluk.s },
+}));

@@ -2,10 +2,10 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
-import { Baslik, Buton, Ekran, Kart, Not, Secim, stil as ortakStil } from '@/bilesenler';
+import { Baslik, Buton, Ekran, Kart, Not, Secim, useOrtakStil } from '@/bilesenler';
 import { hatirlatmaAyari, hatirlatmaKapat, hatirlatmaKur } from '@/hatirlatma';
 import { PremiumGerekli } from '@/premium/PremiumGerekli';
-import { Bosluk, Renk } from '@/tema';
+import { Bosluk, stilOlustur, useRenk } from '@/tema';
 
 export default function HatirlatmaEkrani() {
   return (
@@ -20,6 +20,9 @@ function iki(n: number) {
 }
 
 function Hatirlatma() {
+  const R = useRenk();
+  const stil = useStil();
+  const ortakStil = useOrtakStil();
   const ilk = hatirlatmaAyari();
   const [acik, setAcik] = useState(ilk.acik);
   const [saat, setSaat] = useState(ilk.saat);
@@ -54,7 +57,7 @@ function Hatirlatma() {
           <Switch
             value={acik}
             onValueChange={(d) => kaydet(d)}
-            trackColor={{ true: Renk.ana }}
+            trackColor={{ true: R.ana }}
             accessibilityLabel="Günlük hatırlatma"
           />
         </View>
@@ -94,19 +97,19 @@ function Hatirlatma() {
   );
 }
 
-const stil = StyleSheet.create({
+const useStil = stilOlustur((R) => StyleSheet.create({
   satir: { flexDirection: 'row', alignItems: 'center', gap: Bosluk.m },
   saatSatir: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: Bosluk.xl },
-  saat: { fontSize: 40, fontWeight: '800', color: Renk.yazi, minWidth: 130, textAlign: 'center' },
+  saat: { fontSize: 40, fontWeight: '800', color: R.yazi, minWidth: 130, textAlign: 'center' },
   ok: {
     width: 52,
     height: 52,
     borderRadius: 26,
     borderWidth: 1,
-    borderColor: Renk.cizgi,
+    borderColor: R.cizgi,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Renk.kart,
+    backgroundColor: R.kart,
   },
-  okYazi: { fontSize: 28, color: Renk.ana },
-});
+  okYazi: { fontSize: 28, color: R.ana },
+}));

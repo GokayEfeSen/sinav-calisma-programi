@@ -1,4 +1,5 @@
-// SADECE uygulamaya ait veriler (premium durumu, denemeler, kayıtlı programlar, hatırlatma).
+// SADECE uygulamaya ait veriler (premium durumu, denemeler, kayıtlı programlar, hatırlatma, tema,
+// günlük görevler ve seri, odak oturumları).
 // Web sitesiyle ortak olan program ayarları ve biten konular depolama.js'de kalır.
 // Hepsi telefonun içinde saklanır; sunucuya gönderilmez (CLAUDE.md Bölüm 6).
 import type { Ayarlar } from '@/ortak';
@@ -17,12 +18,24 @@ export type KayitliProgram = { id: string; ad: string; ayarlar: Ayarlar };
 
 export type Hatirlatma = { acik: boolean; saat: number; dakika: number };
 
+export type TemaTercihi = 'sistem' | 'acik' | 'koyu';
+
+/** Bir günün kaydı: bitirilen görevler (planlayıcıdaki oturumların anahtarı) ve odak süresi. */
+export type GunKaydi = { biten: string[]; odakDakika: number; odakOturum: number };
+
+/** Tamamlanan bir odak (Pomodoro) oturumu. */
+export type OdakKaydi = { tarih: string; dersId: string; ders: string; dakika: number };
+
 export type UygulamaVerisi = {
   surum: 1;
   premiumOnbellek: boolean; // son bilinen satın alma durumu (mağazaya ulaşılamazsa kullanılır)
   denemeler: DenemeSonucu[];
   programlar: KayitliProgram[];
   hatirlatma: Hatirlatma;
+  tema: TemaTercihi;
+  gunler: Record<string, GunKaydi>; // 'YYYY-MM-DD' → o günün kaydı (seri ve Bugün ekranı)
+  odaklar: OdakKaydi[];
+  odakAyari: { calisma: number; mola: number };
 };
 
 function bos(): UygulamaVerisi {
@@ -32,6 +45,10 @@ function bos(): UygulamaVerisi {
     denemeler: [],
     programlar: [],
     hatirlatma: { acik: false, saat: 19, dakika: 0 },
+    tema: 'sistem',
+    gunler: {},
+    odaklar: [],
+    odakAyari: { calisma: 25, mola: 5 },
   };
 }
 
@@ -45,6 +62,10 @@ export function uygulamaVerisiOku(): UygulamaVerisi {
     if (Array.isArray(ham.denemeler)) v.denemeler = ham.denemeler;
     if (Array.isArray(ham.programlar)) v.programlar = ham.programlar;
     if (ham.hatirlatma && typeof ham.hatirlatma.saat === 'number') v.hatirlatma = ham.hatirlatma;
+    if (ham.tema === 'acik' || ham.tema === 'koyu' || ham.tema === 'sistem') v.tema = ham.tema;
+    if (ham.gunler && typeof ham.gunler === 'object' && !Array.isArray(ham.gunler)) v.gunler = ham.gunler;
+    if (Array.isArray(ham.odaklar)) v.odaklar = ham.odaklar;
+    if (ham.odakAyari && typeof ham.odakAyari.calisma === 'number') v.odakAyari = ham.odakAyari;
     return v;
   } catch {
     return bos();
