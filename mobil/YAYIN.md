@@ -12,7 +12,7 @@ Kod tarafı hazır; aşağıdaki adımlar hesaplar açıldıktan sonra sırayla 
 | Uygulama adı | `Program Defteri` (kesin, 18.12.2026) | `app.json > expo.name`. Ana ekranda uzun adlar kesilir (yaklaşık 12 harf). Mağaza adı en fazla 30 karakter. |
 | Uygulama kimliği | `com.gokayefesen.programdefteri` | `app.json` (ios.bundleIdentifier, android.package) ve `src/premium/ayarlar.ts` (ANDROID_PAKET_ADI). **İlk yüklemeden sonra değiştirilemez.** Ad değişecekse önce bu değişmeli. |
 | Simge | Geçici (mavi zemin, takvim + onay) | `assets/images/`. Yeniden üretmek için `python3 araclar/simge-uret.py assets/images`. |
-| İletişim e-postası | Yok | İki mağaza da destek e-postası ister. Sitedeki İletişim sayfasına da yazılmalı. |
+| İletişim e-postası | `iletisim@programdefteri.com.tr` | Cloudflare Email Routing ile Gmail'e yönlenir (sadece gelen). Mağazalarda destek e-postası olarak bu yazılır. Kodda: `mobil/src/ortak.ts > ILETISIM_EPOSTA`. |
 | Abonelik fiyatları | Belirlenmedi | Mağazada girilir, koda yazılmaz. |
 | Sınav verileri | `src/js/sinavlar.js` içinde `DOĞRULANMALI` notları var | Soru dağılımları, konu listeleri ve net kuralı 2027 kılavuzlarından kontrol edilmeli. |
 
@@ -108,7 +108,8 @@ Gizlilik politikası: https://gokayefesen.github.io/sinav-calisma-programi/gizli
 **Adresler:**
 - Gizlilik politikası: `https://gokayefesen.github.io/sinav-calisma-programi/gizlilik-politikasi/`
 - Kullanım koşulları (App Store'da "EULA" alanı ya da açıklamada link): `…/kullanim-kosullari/`
-- Destek adresi: `…/iletisim/` (e-posta eklendikten sonra)
+- Destek adresi: `https://gokayefesen.github.io/sinav-calisma-programi/iletisim/`
+- Destek e-postası: `iletisim@programdefteri.com.tr`
 
 **Ekran görüntüleri:** iPhone 6,9" (1320×2868 ya da 1290×2796) ve Android telefon; en az 3'er tane.
 Öneri: Program, haftalık görünüm, Konu takibi, Deneme netleri, Premium.
