@@ -2,12 +2,30 @@
 import Constants from 'expo-constants';
 import { Linking, Text } from 'react-native';
 
-import { Baslik, Buton, Ekran, Kart, stil as ortakStil } from '@/bilesenler';
+import { Baslik, Buton, Ekran, Kart, Secim, useOrtakStil } from '@/bilesenler';
 import { ILETISIM_EPOSTA, SINAVLAR, SON_GUNCELLEME, WEB_SITESI, tarihYazi } from '@/ortak';
+import { useTema, type TemaTercihi } from '@/tema';
 
 export default function HakkindaEkrani() {
+  const ortakStil = useOrtakStil();
+  const { tercih, tercihDegistir } = useTema();
   return (
     <Ekran>
+      <Kart>
+        <Baslik>Görünüm</Baslik>
+        <Secim<TemaTercihi>
+          etiket="Tema"
+          secenekler={[
+            ['sistem', 'Telefona göre'],
+            ['acik', 'Açık'],
+            ['koyu', 'Koyu'],
+          ]}
+          deger={tercih}
+          degisti={tercihDegistir}
+        />
+        <Text style={ortakStil.soluk}>"Telefona göre" seçiliyken telefonun karanlık modu açılınca uygulama da koyulaşır.</Text>
+      </Kart>
+
       <Kart>
         <Baslik>Verilerin sende kalır</Baslik>
         <Text style={ortakStil.yazi}>
@@ -28,7 +46,7 @@ export default function HakkindaEkrani() {
 
       <Kart>
         <Baslik>Sınav tarihleri</Baslik>
-        {Object.values(SINAVLAR).map((s) => (
+        {Object.values(SINAVLAR).filter((s) => !s.aytTarih).map((s) => (
           <Text key={s.id} style={ortakStil.yazi}>
             {s.ad}: {tarihYazi(s.tarih)}
             {s.tarihDogrulandi ? '' : ' (tahmini)'}
@@ -36,6 +54,13 @@ export default function HakkindaEkrani() {
             <Text style={ortakStil.soluk}>Kaynak: {s.tarihKaynak}</Text>
           </Text>
         ))}
+        {SINAVLAR['yks-say']?.aytTarih && (
+          <Text style={ortakStil.yazi}>
+            YKS - AYT ve YDT: {tarihYazi(SINAVLAR['yks-say'].aytTarih)}
+            {'\n'}
+            <Text style={ortakStil.soluk}>TYT'den bir gün sonra. Kaynak: {SINAVLAR['yks-say'].tarihKaynak}</Text>
+          </Text>
+        )}
         <Text style={ortakStil.soluk}>
           Son güncelleme: {SON_GUNCELLEME}. Kesin bilgi için ÖSYM ve MEB'in resmî duyurularına bak. Bu uygulama
           ÖSYM ya da MEB ile bağlantılı değildir.

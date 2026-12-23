@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "programdefteri",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.gokayefesen.programdefteri",
@@ -56,6 +56,38 @@
           "backgroundColor": "#1d5fbf",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 120
+        }
+      ],
+      [
+        "expo-widgets",
+        {
+          "widgets": [
+            {
+              "name": "GeriSayim",
+              "displayName": "Sınav geri sayımı",
+              "description": "Sınavına kaç gün kaldığını gösterir.",
+              "ios": { "supportedFamilies": ["systemSmall"] },
+              "android": null
+            }
+          ]
+        }
+      ],
+      [
+        "react-native-android-widget",
+        {
+          "widgets": [
+            {
+              "name": "GeriSayim",
+              "label": "Sınav geri sayımı",
+              "description": "Sınavına kaç gün kaldığını gösterir.",
+              "minWidth": "110dp",
+              "minHeight": "110dp",
+              "targetCellWidth": 2,
+              "targetCellHeight": 2,
+              "resizeMode": "horizontal|vertical",
+              "updatePeriodMillis": 1800000
+            }
+          ]
         }
       ]
     ],

@@ -130,3 +130,15 @@ test('ek: sinavlar.js tutarlı (tarih biçimi, kaynak, benzersiz ders kimlikleri
     for (const d of s.dersler) assert.ok(d.soruSayisi > 0 && d.konular.length > 0, `${s.id}/${d.id}`);
   }
 });
+
+test('ek: YKS alanları (TYT + AYT/YDT) için program oluşur, süre aşılmaz, ders kimlikleri benzersiz', () => {
+  for (const id of ['yks-say', 'yks-ea', 'yks-soz', 'yks-dil']) {
+    const sinav = SINAVLAR[id];
+    assert.ok(sinav, id);
+    // TYT dersleri de programda olmalı
+    assert.ok(sinav.dersler.some((d) => d.id === 'turkce'), `${id} TYT Türkçe içermeli`);
+    const s = programOlustur({ sinav, sinavTarihi: sinav.tarih, baslangic: '2027-01-04', gunlukSaat: 4, haftalikGun: 6, zorluklar: { 'ayt-matematik': 'zayif' } });
+    assert.equal(s.durum, 'tamam', id);
+    gunlukSureAsilmiyor(s, 4);
+  }
+});

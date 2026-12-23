@@ -1,344 +1,230 @@
-// "Program" sekmesi: kayıtlı ayar yoksa formu gösterir; varsa geri sayımı ve haftalık programı.
-// Program her açılışta BUGÜNDEN itibaren yeniden hesaplanır (web sitesiyle aynı davranış).
-import { useFocusEffect } from 'expo-router';
+// "Bugün" sekmesi: bugünün görevleri (programdan), çalışma serisi, odak süresi ve rozetler.
+// Hepsi ücretsizdir; veriler telefonda kalır.
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
-import { Pressable, Share, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Baslik, Buton, Ekran, GeriSayim, Kart, Not, Secim, Yazi, stil as ortakStil } from '@/bilesenler';
-import {
-  SINAVLAR,
-  SON_GUNCELLEME,
-  ZORLUK_SECENEKLERI,
-  ayarlariKaydet,
-  bugunMetni,
-  kalanGun,
-  programOlustur,
-  sureYazi,
-  tarihYazi,
-  veriOku,
-  type Ayarlar,
-  type Zorluk,
-} from '@/ortak';
-import { Bosluk, Renk } from '@/tema';
+import { Baslik, Buton, Ekran, GeriSayim, IlerlemeCubugu, Kart, Not, useOrtakStil } from '@/bilesenler';
+import { gorevAnahtari, gorevIsaretle, gunKaydi, rozetler, seriBilgisi } from '@/gunluk';
+import { kayitliSayaciIsle } from '@/odak';
+import { KISA_AD, SINAVLAR, bugunMetni, kalanGun, programOlustur, sureYazi, tarihYazi, veriOku } from '@/ortak';
+import { Bosluk, stilOlustur, useRenk } from '@/tema';
+import { widgetGuncelle } from '@/widget';
 
-type Sinav = (typeof SINAVLAR)[keyof typeof SINAVLAR];
-const SINAV_LISTESI = Object.values(SINAVLAR) as Sinav[];
-
-function varsayilanAyarlar(sinav: Sinav): Ayarlar {
-  return { sinavId: sinav.id, sinavTarihi: sinav.tarih, gunlukSaat: 3, haftalikGun: 6, zorluklar: {} };
-}
-
-export default function ProgramEkrani() {
-  const [kayit, setKayit] = useState<Ayarlar | null>(null);
-  const [duzenle, setDuzenle] = useState(false);
-
-  // Sekmeye her dönüldüğünde kaydı yeniden oku (başka sekmede değişmiş olabilir).
+export default function BugunEkrani() {
+  const R = useRenk();
+  const stil = useStil();
+  const ortakStil = useOrtakStil();
+  // Kayıttan okunan her şey state'te durur; sekmeye her dönüldüğünde (ör. odak sayacından sonra) yenilenir.
+  const [veri, setVeri] = useState(oku);
   useFocusEffect(
     useCallback(() => {
-      const a = veriOku().ayarlar;
-      setKayit(a && a.sinavId in SINAVLAR ? a : null);
+      kayitliSayaciIsle();
+      widgetGuncelle();
+      setVeri(oku());
     }, []),
   );
 
-  if (!kayit || duzenle) {
-    return (
-      <ProgramFormu
-        baslangic={kayit}
-        iptal={kayit ? () => setDuzenle(false) : undefined}
-        kaydedildi={(a) => {
-          setKayit(a);
-          setDuzenle(false);
-        }}
-      />
-    );
-  }
-  return <ProgramGorunumu ayarlar={kayit} duzenle={() => setDuzenle(true)} />;
-}
-
-// ---------------------------------------------------------------- Form
-
-function ProgramFormu({
-  baslangic,
-  kaydedildi,
-  iptal,
-}: {
-  baslangic: Ayarlar | null;
-  kaydedildi: (a: Ayarlar) => void;
-  iptal?: () => void;
-}) {
-  const [a, setA] = useState<Ayarlar>(baslangic ?? varsayilanAyarlar(SINAV_LISTESI[0]));
-  const [saatMetni, setSaatMetni] = useState(String(a.gunlukSaat).replace('.', ','));
-  const [hata, setHata] = useState<string | null>(null);
-  const sinav = SINAVLAR[a.sinavId as keyof typeof SINAVLAR] as Sinav;
-
-  function sinavSec(id: string) {
-    const s = SINAVLAR[id as keyof typeof SINAVLAR] as Sinav;
-    setA({ ...a, sinavId: s.id, sinavTarihi: s.tarih, zorluklar: {} });
-  }
-
-  function olustur() {
-    const ayarlar: Ayarlar = { ...a, gunlukSaat: Number(saatMetni.replace(',', '.')) };
-    const plan = programOlustur({ ...ayarlar, sinav, baslangic: bugunMetni() });
-    if (plan.durum !== 'tamam') {
-      setHata(plan.mesaj);
-      return;
-    }
-    setHata(null);
-    ayarlariKaydet(ayarlar);
-    kaydedildi(ayarlar);
-  }
-
-  return (
-    <Ekran>
-      <Kart>
-        <Baslik>Hangi sınava hazırlanıyorsun?</Baslik>
-        <View style={{ gap: Bosluk.s }}>
-          {SINAV_LISTESI.map((s) => {
-            const secili = s.id === a.sinavId;
-            return (
-              <Pressable
-                key={s.id}
-                onPress={() => sinavSec(s.id)}
-                accessibilityRole="radio"
-                accessibilityState={{ checked: secili }}
-                style={[stil.sinavSatir, secili && stil.sinavSecili]}>
-                <View style={[stil.radyo, secili && stil.radyoSecili]} />
-                <Text style={ortakStil.yazi}>{s.ad}</Text>
-              </Pressable>
-            );
-          })}
-          <Text style={ortakStil.soluk}>YKS - AYT yakında eklenecek.</Text>
-        </View>
-      </Kart>
-
-      <Kart>
-        <Baslik>Sınav tarihi</Baslik>
-        <TextInput
-          value={a.sinavTarihi}
-          onChangeText={(t) => setA({ ...a, sinavTarihi: t.trim() })}
-          placeholder="YYYY-AA-GG"
-          accessibilityLabel="Sınav tarihi, yıl-ay-gün biçiminde"
-          autoCorrect={false}
-          keyboardType="numbers-and-punctuation"
-          style={stil.girdi}
-        />
-        <Text style={ortakStil.soluk}>
-          {sinav.tarihDogrulandi
-            ? `${sinav.tarihYili} sınav tarihi (${tarihYazi(sinav.tarih)}), kaynak: ${sinav.tarihKaynak}. İstersen değiştirebilirsin.`
-            : 'Tarih henüz açıklanmadı, tahmini. Kesin tarih açıklanınca güncellenecek.'}
-        </Text>
-      </Kart>
-
-      <Kart>
-        <Baslik>Ne kadar çalışabilirsin?</Baslik>
-        <Yazi>Günde kaç saat?</Yazi>
-        <TextInput
-          value={saatMetni}
-          onChangeText={setSaatMetni}
-          keyboardType="decimal-pad"
-          accessibilityLabel="Günde kaç saat çalışacaksın"
-          style={[stil.girdi, { width: 110 }]}
-        />
-        <Yazi>Haftada kaç gün?</Yazi>
-        <Secim
-          etiket="Haftada kaç gün"
-          secenekler={[1, 2, 3, 4, 5, 6, 7].map((g) => [g, String(g)] as [number, string])}
-          deger={a.haftalikGun}
-          degisti={(g) => setA({ ...a, haftalikGun: g })}
-        />
-      </Kart>
-
-      <Kart>
-        <Baslik>Derslerde durumun</Baslik>
-        <Text style={ortakStil.soluk}>Zayıf olduğun derslere daha çok süre ayrılır.</Text>
-        {sinav.dersler.map((d) => (
-          <View key={d.id} style={{ gap: Bosluk.s }}>
-            <Yazi kalin>
-              {d.ad} <Text style={ortakStil.soluk}>({d.soruSayisi} soru)</Text>
-            </Yazi>
-            <Secim<Zorluk>
-              etiket={d.ad}
-              secenekler={ZORLUK_SECENEKLERI}
-              deger={a.zorluklar[d.id] ?? 'orta'}
-              degisti={(z) => setA({ ...a, zorluklar: { ...a.zorluklar, [d.id]: z } })}
-            />
-          </View>
-        ))}
-      </Kart>
-
-      {hata && <Not hata>{hata}</Not>}
-      <Buton yazi="Programımı oluştur" onPress={olustur} />
-      {iptal && <Buton yazi="Vazgeç" ikincil onPress={iptal} />}
-      <Text style={ortakStil.soluk}>Son güncelleme: {SON_GUNCELLEME}</Text>
-    </Ekran>
-  );
-}
-
-// ---------------------------------------------------------------- Program görünümü
-
-function ProgramGorunumu({ ayarlar, duzenle }: { ayarlar: Ayarlar; duzenle: () => void }) {
-  const bugun = bugunMetni();
-  const sinav = SINAVLAR[ayarlar.sinavId as keyof typeof SINAVLAR] as Sinav;
+  const { bugun, ayarlar, kayit, seri, rozetListesi } = veri;
+  const sinav = ayarlar && ayarlar.sinavId in SINAVLAR ? SINAVLAR[ayarlar.sinavId] : null;
   const plan = useMemo(
-    () => programOlustur({ ...ayarlar, sinav, baslangic: bugun }),
+    () => (ayarlar && sinav ? programOlustur({ ...ayarlar, sinav, baslangic: bugun }) : null),
     [ayarlar, sinav, bugun],
   );
-  const [hafta, setHafta] = useState(0);
-  const gun = kalanGun(bugun, ayarlar.sinavTarihi);
+  const bitenKume = new Set(kayit.biten);
 
-  if (plan.durum !== 'tamam') {
-    return (
-      <Ekran>
-        <GeriSayim gun={gun} />
-        <Not hata>{plan.mesaj}</Not>
-        <Buton yazi="Ayarları değiştir" onPress={duzenle} />
-      </Ekran>
-    );
+  const gun = plan && plan.durum === 'tamam' ? plan.haftalar[0]?.gunler.find((g) => g.tarih === bugun) : undefined;
+  const gorevler = gun?.oturumlar ?? [];
+
+  function isaretle(anahtar: string) {
+    gorevIsaretle(anahtar, !bitenKume.has(anahtar), bugun);
+    setVeri(oku());
   }
 
-  const o = plan.ozet;
-  const h = plan.haftalar[Math.min(hafta, plan.haftalar.length - 1)];
-  const tekrarBaslangic = plan.haftalar.flatMap((x) => x.gunler).find((g) => g.tekrarDonemi);
+  const bitenSayi = gorevler.filter((o, i) => bitenKume.has(gorevAnahtari(o, i))).length;
+  const kazanilan = rozetListesi.filter((r) => r.kazanildi).length;
 
   return (
     <Ekran>
-      <Kart>
-        <Baslik>{sinav.ad}</Baslik>
-        <GeriSayim gun={gun} calismaDakika={o.konuDakika + o.tekrarDakika} />
-        <Text style={ortakStil.soluk}>
-          Sınav: {tarihYazi(ayarlar.sinavTarihi)} · {o.calismaGunu} çalışma günü, günde {sureYazi(o.gunlukDakika)}
-        </Text>
-        {tekrarBaslangic && (
+      {sinav && ayarlar && (
+        <Kart>
           <Text style={ortakStil.soluk}>
-            {tarihYazi(tekrarBaslangic.tarih)} itibarıyla tekrar ve deneme dönemi ({o.tekrarGunu} gün).
+            {KISA_AD[sinav.id] ?? sinav.ad} · {tarihYazi(ayarlar.sinavTarihi)}
           </Text>
-        )}
+          <GeriSayim gun={kalanGun(bugun, ayarlar.sinavTarihi)} />
+        </Kart>
+      )}
+
+      <Kart>
+        <View style={stil.seriSatir}>
+          <Text style={stil.ates} accessibilityElementsHidden importantForAccessibility="no">
+            🔥
+          </Text>
+          <View style={{ flex: 1 }}>
+            <Text style={[stil.seriSayi, { color: seri.simdiki > 0 ? R.ates : R.soluk }]}>
+              {seri.simdiki} günlük seri
+            </Text>
+            <Text style={ortakStil.soluk}>
+              {seri.bugunAktif
+                ? 'Bugünü de çalıştın, seri devam ediyor!'
+                : seri.simdiki > 0
+                  ? 'Bugün bir görev bitir ya da odak oturumu yap, serin devam etsin.'
+                  : 'Bir görev bitir ya da odak oturumu yap, serin başlasın.'}
+            </Text>
+            <Text style={ortakStil.soluk}>En uzun seri: {seri.enUzun} gün</Text>
+          </View>
+        </View>
       </Kart>
 
-      {o.yetismeyenKonular.length > 0 && (
-        <Not>
-          Kalan sürede {o.yetismeyenKonular.length} konuya yer kalmadı. Günlük süreyi artırmayı ya da bu
-          konuları bildiğin konulardan seçmeyi düşünebilirsin.
-        </Not>
-      )}
-
-      <View style={stil.haftaSecici}>
-        <Pressable
-          onPress={() => setHafta(Math.max(0, hafta - 1))}
-          disabled={hafta === 0}
-          accessibilityRole="button"
-          accessibilityLabel="Önceki hafta"
-          style={[stil.ok, hafta === 0 && { opacity: 0.3 }]}>
-          <Text style={stil.okYazi}>‹</Text>
-        </Pressable>
-        <View style={{ alignItems: 'center', flex: 1 }}>
-          <Text style={ortakStil.baslik}>{h.no}. hafta</Text>
-          <Text style={ortakStil.soluk}>
-            {tarihYazi(h.gunler[0].tarih, false)} – {tarihYazi(h.gunler[h.gunler.length - 1].tarih, false)} · toplam{' '}
-            {plan.haftalar.length} hafta
-          </Text>
-        </View>
-        <Pressable
-          onPress={() => setHafta(Math.min(plan.haftalar.length - 1, hafta + 1))}
-          disabled={hafta >= plan.haftalar.length - 1}
-          accessibilityRole="button"
-          accessibilityLabel="Sonraki hafta"
-          style={[stil.ok, hafta >= plan.haftalar.length - 1 && { opacity: 0.3 }]}>
-          <Text style={stil.okYazi}>›</Text>
-        </Pressable>
-      </View>
-
-      {h.gunler.map((g) => (
-        <Kart key={g.tarih} style={g.dinlenme ? { backgroundColor: '#f1f2f4' } : undefined}>
-          <View style={stil.gunBaslik}>
-            <Text style={[ortakStil.yazi, { fontWeight: '700' }]}>
-              {g.gunAdi}, {tarihYazi(g.tarih, false)}
+      <Kart>
+        <Baslik>Bugünün görevleri</Baslik>
+        {!sinav && (
+          <>
+            <Text style={ortakStil.yazi}>Önce programını oluştur; bugünün dersleri burada listelenir.</Text>
+            <Buton yazi="Program oluştur" onPress={() => router.navigate('/program')} />
+          </>
+        )}
+        {sinav && plan?.durum === 'hata' && <Not hata>{plan.mesaj}</Not>}
+        {sinav && plan?.durum === 'tamam' && gorevler.length === 0 && (
+          <Text style={ortakStil.yazi}>Bugün programında görev yok. Dinlenmeyi de ihmal etme!</Text>
+        )}
+        {gorevler.length > 0 && (
+          <>
+            <Text style={ortakStil.soluk}>
+              {bitenSayi}/{gorevler.length} görev bitti · toplam {sureYazi(gun?.toplamDakika ?? 0)}
             </Text>
-            {!g.dinlenme && <Text style={ortakStil.soluk}>{sureYazi(g.toplamDakika)}</Text>}
-          </View>
-          {g.dinlenme ? (
-            <Text style={ortakStil.soluk}>Dinlenme günü</Text>
-          ) : (
-            g.oturumlar.map((ot, i) => (
-              <View key={i} style={stil.oturum}>
+            <IlerlemeCubugu yuzde={(bitenSayi / gorevler.length) * 100} />
+          </>
+        )}
+        {gorevler.map((o, i) => {
+          const anahtar = gorevAnahtari(o, i);
+          const bitti = bitenKume.has(anahtar);
+          return (
+            <View key={anahtar} style={stil.gorev}>
+              <Pressable
+                onPress={() => isaretle(anahtar)}
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: bitti }}
+                accessibilityLabel={`${o.ders}: ${o.konu}, ${sureYazi(o.dakika)}`}
+                style={stil.gorevMetin}>
+                <Ionicons
+                  name={bitti ? 'checkmark-circle' : 'ellipse-outline'}
+                  size={28}
+                  color={bitti ? R.basari : R.secimCizgi}
+                />
                 <View style={{ flex: 1 }}>
-                  <Text style={[ortakStil.yazi, { fontWeight: '600' }]}>
-                    {ot.ders}
-                    {ot.tur === 'deneme' && <Text style={{ color: Renk.deneme }}> · Deneme</Text>}
-                    {ot.tur === 'tekrar' && <Text style={{ color: Renk.tekrar }}> · Tekrar</Text>}
+                  <Text style={[ortakStil.yazi, { fontWeight: '600' }, bitti && stil.ustuCizili]}>
+                    {o.ders}
+                    {o.tur === 'deneme' && <Text style={{ color: R.deneme }}> · Deneme</Text>}
+                    {o.tur === 'tekrar' && <Text style={{ color: R.tekrar }}> · Tekrar</Text>}
                   </Text>
-                  <Text style={ortakStil.soluk}>{ot.konu}</Text>
+                  <Text style={[ortakStil.soluk, bitti && stil.ustuCizili]}>
+                    {o.konu} · {sureYazi(o.dakika)}
+                  </Text>
                 </View>
-                <Text style={ortakStil.soluk}>{sureYazi(ot.dakika)}</Text>
-              </View>
-            ))
-          )}
-        </Kart>
-      ))}
-
-      {sinav.konularTaslak && (
-        <Text style={ortakStil.soluk}>Konu listesi taslaktır; MEB ve ÖSYM müfredatına göre gözden geçirilmektedir.</Text>
-      )}
-      <Buton
-        yazi="Bu haftayı paylaş"
-        ikincil
-        onPress={() => {
-          const satirlar = h.gunler.map((g) =>
-            g.dinlenme
-              ? `${g.gunAdi}, ${tarihYazi(g.tarih, false)}: Dinlenme`
-              : `${g.gunAdi}, ${tarihYazi(g.tarih, false)}:\n${g.oturumlar.map((ot) => `  • ${ot.ders} – ${ot.konu} (${sureYazi(ot.dakika)})`).join('\n')}`,
+              </Pressable>
+              <Pressable
+                onPress={() =>
+                  router.push({ pathname: '/odak', params: { dersId: o.dersId, ders: o.ders, konu: o.konu } })
+                }
+                accessibilityRole="button"
+                accessibilityLabel={`${o.ders} için odak sayacını aç`}
+                style={stil.odakDugme}>
+                <Ionicons name="timer-outline" size={22} color={R.ana} />
+              </Pressable>
+            </View>
           );
-          Share.share({ message: `${sinav.ad} · ${h.no}. hafta çalışma programım\n\n${satirlar.join('\n\n')}` }).catch(() => {});
-        }}
-      />
-      <Buton yazi="Ayarları değiştir" ikincil onPress={duzenle} />
+        })}
+      </Kart>
+
+      <Kart>
+        <Baslik>Odak sayacı</Baslik>
+        <Text style={ortakStil.yazi}>
+          Bugün {kayit.odakOturum} oturum · {sureYazi(kayit.odakDakika)} odaklandın.
+        </Text>
+        <Text style={ortakStil.soluk}>25 dakika çalış, 5 dakika dinlen. Görevlerin yanındaki saat simgesiyle de başlatabilirsin.</Text>
+        <Buton yazi="Odak oturumu başlat" onPress={() => router.push('/odak')} />
+      </Kart>
+
+      <Kart>
+        <Baslik>Rozetler</Baslik>
+        <Text style={ortakStil.soluk}>
+          {kazanilan}/{rozetListesi.length} rozet kazandın.
+        </Text>
+        <View style={stil.rozetler}>
+          {rozetListesi.map((r) => (
+            <View
+              key={r.id}
+              style={[stil.rozet, !r.kazanildi && stil.rozetKilitli]}
+              accessible
+              accessibilityLabel={`${r.ad}: ${r.aciklama}. ${r.kazanildi ? 'Kazanıldı' : 'Henüz kazanılmadı'}`}>
+              <Text style={[stil.rozetSimge, !r.kazanildi && { opacity: 0.35 }]}>{r.simge}</Text>
+              <Text style={[stil.rozetAd, !r.kazanildi && { color: R.soluk }]} numberOfLines={2}>
+                {r.ad}
+              </Text>
+              {!r.kazanildi && (
+                <Text style={stil.rozetAciklama} numberOfLines={2}>
+                  {r.aciklama}
+                </Text>
+              )}
+            </View>
+          ))}
+        </View>
+      </Kart>
     </Ekran>
   );
 }
 
-const stil = StyleSheet.create({
-  sinavSatir: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: Bosluk.m,
-    borderWidth: 1,
-    borderColor: Renk.cizgi,
-    borderRadius: 8,
-    padding: Bosluk.m,
-    minHeight: 48,
-  },
-  sinavSecili: { borderColor: Renk.ana, backgroundColor: Renk.anaAcik },
-  radyo: { width: 20, height: 20, borderRadius: 10, borderWidth: 2, borderColor: '#8c959f' },
-  radyoSecili: { borderColor: Renk.ana, borderWidth: 6 },
-  girdi: {
-    borderWidth: 1,
-    borderColor: '#8c959f',
-    borderRadius: 8,
-    paddingHorizontal: Bosluk.m,
-    paddingVertical: 10,
-    fontSize: 17,
-    color: Renk.yazi,
-    backgroundColor: '#fff',
-    minHeight: 48,
-  },
-  haftaSecici: { flexDirection: 'row', alignItems: 'center', gap: Bosluk.s },
-  ok: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: Renk.kart,
-    borderWidth: 1,
-    borderColor: Renk.cizgi,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  okYazi: { fontSize: 28, color: Renk.ana, lineHeight: 30 },
-  gunBaslik: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  oturum: {
-    flexDirection: 'row',
-    gap: Bosluk.m,
-    paddingTop: Bosluk.s,
-    borderTopWidth: 1,
-    borderTopColor: '#eef0f2',
-  },
-});
+function oku() {
+  const bugun = bugunMetni();
+  return {
+    bugun,
+    ayarlar: veriOku().ayarlar,
+    kayit: gunKaydi(bugun),
+    seri: seriBilgisi(),
+    rozetListesi: rozetler(),
+  };
+}
+
+const useStil = stilOlustur((R) =>
+  StyleSheet.create({
+    seriSatir: { flexDirection: 'row', alignItems: 'center', gap: Bosluk.m },
+    ates: { fontSize: 40 },
+    seriSayi: { fontSize: 22, fontWeight: '800' },
+    gorev: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: Bosluk.s,
+      borderTopWidth: 1,
+      borderTopColor: R.ayirac,
+      paddingTop: Bosluk.m,
+    },
+    gorevMetin: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: Bosluk.m, minHeight: 44 },
+    ustuCizili: { textDecorationLine: 'line-through', color: R.soluk },
+    odakDugme: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: R.anaAcik,
+    },
+    rozetler: { flexDirection: 'row', flexWrap: 'wrap', gap: Bosluk.s },
+    rozet: {
+      width: '31%',
+      flexGrow: 1,
+      alignItems: 'center',
+      padding: Bosluk.s,
+      borderRadius: 8,
+      borderWidth: 1,
+      borderColor: R.ana,
+      backgroundColor: R.anaAcik,
+      gap: 2,
+    },
+    rozetKilitli: { borderColor: R.cizgi, backgroundColor: R.kart },
+    rozetSimge: { fontSize: 28 },
+    rozetAd: { fontSize: 13, fontWeight: '700', color: R.yazi, textAlign: 'center' },
+    rozetAciklama: { fontSize: 11, color: R.soluk, textAlign: 'center' },
+  }),
+);

@@ -1,11 +1,11 @@
-// Alttaki sekmeler: Program, Konular, Premium, Hakkında.
+// Alttaki sekmeler: Bugün, Program, Konular, Premium, Hakkında.
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router/tabs';
 import type { ComponentProps } from 'react';
 import type { ColorValue } from 'react-native';
 
 import { PREMIUM_SATISI_ACIK } from '@/premium/ayarlar';
-import { Renk } from '@/tema';
+import { useRenk } from '@/tema';
 
 type IkonAdi = ComponentProps<typeof Ionicons>['name'];
 
@@ -16,16 +16,19 @@ function ikon(ad: IkonAdi) {
 }
 
 export default function SekmeDuzeni() {
+  const R = useRenk();
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Renk.ana,
-        tabBarInactiveTintColor: Renk.soluk,
-        headerStyle: { backgroundColor: Renk.kart },
-        headerTitleStyle: { color: Renk.yazi, fontWeight: '700' },
-        sceneStyle: { backgroundColor: Renk.zemin },
+        tabBarActiveTintColor: R.ana,
+        tabBarInactiveTintColor: R.soluk,
+        headerStyle: { backgroundColor: R.kart },
+        headerTitleStyle: { color: R.yazi, fontWeight: '700' },
+        sceneStyle: { backgroundColor: R.zemin },
+        tabBarStyle: { backgroundColor: R.kart, borderTopColor: R.cizgi },
       }}>
-      <Tabs.Screen name="index" options={{ title: 'Programım', tabBarLabel: 'Program', tabBarIcon: ikon('calendar-outline') }} />
+      <Tabs.Screen name="index" options={{ title: 'Bugün', tabBarIcon: ikon('today-outline') }} />
+      <Tabs.Screen name="program" options={{ title: 'Programım', tabBarLabel: 'Program', tabBarIcon: ikon('calendar-outline') }} />
       <Tabs.Screen name="konular" options={{ title: 'Konu takibi', tabBarLabel: 'Konular', tabBarIcon: ikon('checkbox-outline') }} />
       <Tabs.Screen
         name="premium"
