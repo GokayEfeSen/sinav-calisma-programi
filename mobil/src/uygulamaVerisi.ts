@@ -23,6 +23,16 @@ export type TemaTercihi = 'sistem' | 'acik' | 'koyu';
 /** Bir günün kaydı: bitirilen görevler (planlayıcıdaki oturumların anahtarı) ve odak süresi. */
 export type GunKaydi = { biten: string[]; odakDakika: number; odakOturum: number };
 
+/** Bitirilen bir konunun aralıklı tekrar kaydı (1, 7, 30 gün; bkz. motivasyon.js). */
+export type TekrarKaydi = {
+  sinavId: string;
+  dersId: string;
+  ders: string;
+  konu: string;
+  sonTarih: string; // bitirildiği ya da son tekrar edildiği gün
+  yapilan: number; // kaç tekrar yapıldı (3 olunca biter)
+};
+
 /** Tamamlanan bir odak (Pomodoro) oturumu. */
 export type OdakKaydi = { tarih: string; dersId: string; ders: string; dakika: number };
 
@@ -36,6 +46,8 @@ export type UygulamaVerisi = {
   gunler: Record<string, GunKaydi>; // 'YYYY-MM-DD' → o günün kaydı (seri ve Bugün ekranı)
   odaklar: OdakKaydi[];
   odakAyari: { calisma: number; mola: number };
+  tekrarlar: Record<string, TekrarKaydi>; // anahtar: 'sinavId|dersId::konu'
+  netOnerisi: boolean; // premium: programda deneme netlerine göre zorluk önerisi gösterilsin mi
 };
 
 function bos(): UygulamaVerisi {
@@ -49,6 +61,8 @@ function bos(): UygulamaVerisi {
     gunler: {},
     odaklar: [],
     odakAyari: { calisma: 25, mola: 5 },
+    tekrarlar: {},
+    netOnerisi: true,
   };
 }
 
@@ -66,6 +80,8 @@ export function uygulamaVerisiOku(): UygulamaVerisi {
     if (ham.gunler && typeof ham.gunler === 'object' && !Array.isArray(ham.gunler)) v.gunler = ham.gunler;
     if (Array.isArray(ham.odaklar)) v.odaklar = ham.odaklar;
     if (ham.odakAyari && typeof ham.odakAyari.calisma === 'number') v.odakAyari = ham.odakAyari;
+    if (ham.tekrarlar && typeof ham.tekrarlar === 'object' && !Array.isArray(ham.tekrarlar)) v.tekrarlar = ham.tekrarlar;
+    if (typeof ham.netOnerisi === 'boolean') v.netOnerisi = ham.netOnerisi;
     return v;
   } catch {
     return bos();

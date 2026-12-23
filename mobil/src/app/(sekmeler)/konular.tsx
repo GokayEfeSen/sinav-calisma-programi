@@ -7,6 +7,7 @@ import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Baslik, Buton, Ekran, IlerlemeCubugu, Kart, Not, Secim, useOrtakStil } from '@/bilesenler';
 import { KISA_AD, SINAVLAR, bitenKonular, konuAnahtari, konuIsaretle, veriOku } from '@/ortak';
+import { konuTekrariAyarla } from '@/gunluk';
 import { yedegiPaylas, yedekDosyasiSec, yedegiYukle } from '@/yedek';
 import { Bosluk, stilOlustur, useRenk } from '@/tema';
 
@@ -43,13 +44,14 @@ export default function KonularEkrani() {
     setBiten(bitenKonular(id));
   }
 
-  function degistir(anahtar: string) {
+  function degistir(anahtar: string, ders: { id: string; ad: string }, konu: string) {
     const yeni = new Set(biten);
     const bitti = !yeni.has(anahtar);
     if (bitti) yeni.add(anahtar);
     else yeni.delete(anahtar);
     setBiten(yeni);
     konuIsaretle(sinav.id, anahtar, bitti);
+    konuTekrariAyarla(sinav.id, ders, konu, bitti);
   }
 
   const toplam = sinav.dersler.reduce((t, d) => t + d.konular.length, 0);
@@ -72,6 +74,9 @@ export default function KonularEkrani() {
           Toplam ilerleme: {sayi}/{toplam} konu (%{yuzde(sayi, toplam)})
         </Text>
         <IlerlemeCubugu yuzde={yuzde(sayi, toplam)} />
+        <Text style={ortakStil.soluk}>
+          Bitirdiğin konular unutulmasın diye 1, 7 ve 30 gün sonra Bugün ekranında tekrar için hatırlatılır.
+        </Text>
       </Kart>
 
       {sinav.dersler.map((d) => {
@@ -101,7 +106,7 @@ export default function KonularEkrani() {
                 return (
                   <Pressable
                     key={anahtar}
-                    onPress={() => degistir(anahtar)}
+                    onPress={() => degistir(anahtar, d, k)}
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked: isaretli }}
                     style={stil.konu}>

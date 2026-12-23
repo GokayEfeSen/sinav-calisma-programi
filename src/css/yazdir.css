@@ -1,7 +1,7 @@
 /* Yazdırma görünümü: menü, form ve butonlar gizlenir; program sade ve siyah-beyaz basılır. */
 @media print {
   body { background: #fff; color: #000; font-size: 10.5pt; }
-  .ust, .alt, form, .butonlar, .yazdirma-gizle { display: none !important; }
+  .ust, .alt, form, .butonlar, .yazdirma-gizle, .uygulama-kutusu { display: none !important; }
   main { max-width: none; padding: 0; }
   .kart, details.hafta, .gun { border-color: #999; }
   details.hafta { margin-bottom: 0.4rem; }

@@ -133,3 +133,4 @@ details.sss > p { margin: 0; padding: 0 0.9rem 0.8rem; }
 
 /* Alt menü */
 .alt-menu { list-style: none; margin: 0 0 0.75rem; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem 1.1rem; }
+.uygulama-kutusu { border-left: 4px solid var(--ana); }

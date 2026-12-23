@@ -70,3 +70,63 @@ export function izinliBoslukHesapla(haftalikGun) {
   const g = Number.isInteger(haftalikGun) ? haftalikGun : 7;
   return Math.max(1, Math.min(6, 7 - g)); // en az 1: bir günlük ara herkese tanınır
 }
+
+// ---------------------------------------------------------------- Konu tekrarı
+// Bitirilen bir konu, aralıklı tekrar mantığıyla 1, 7 ve 30 gün sonra tekrar edilir.
+// Her aralık, bir önceki tekrarın (ya da konunun bitirildiği günün) üstüne eklenir.
+export const TEKRAR_ARALIKLARI = [1, 7, 30];
+
+function tarihYaz(no) {
+  const t = new Date(no * GUN_MS);
+  return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, '0')}-${String(t.getUTCDate()).padStart(2, '0')}`;
+}
+
+/**
+ * Bir konunun bir sonraki tekrar günü. Bütün tekrarlar bittiyse null.
+ * @param {{ sonTarih: string, yapilan: number }} kayit sonTarih: bitirildiği ya da son tekrar edildiği gün
+ */
+export function sonrakiTekrar(kayit) {
+  const aralik = TEKRAR_ARALIKLARI[kayit?.yapilan ?? 0];
+  const son = gunNo(kayit?.sonTarih);
+  if (aralik === undefined || Number.isNaN(son)) return null;
+  return tarihYaz(son + aralik);
+}
+
+/**
+ * Bugün (ya da daha önce) zamanı gelmiş tekrarlar; en çok geciken başta.
+ * @param {Array<{ sonTarih: string, yapilan: number }>} kayitlar
+ * @param {string} bugun 'YYYY-MM-DD'
+ * @returns {Array<object>} her kayda `tarih` (tekrar günü) ve `gecikme` (gün) eklenir
+ */
+export function zamaniGelenTekrarlar(kayitlar, bugun) {
+  const b = gunNo(bugun);
+  return (kayitlar || [])
+    .map((k) => ({ ...k, tarih: sonrakiTekrar(k) }))
+    .filter((k) => k.tarih && gunNo(k.tarih) <= b)
+    .map((k) => ({ ...k, gecikme: b - gunNo(k.tarih) }))
+    .sort((x, y) => y.gecikme - x.gecikme);
+}
+
+// ---------------------------------------------------------------- Netlere göre zorluk önerisi
+// Son denemelerdeki başarı oranı (net / soru sayısı) ile her ders için "iyi / orta / zayıf" önerir.
+export const ONERI_ESIKLERI = { zayif: 0.4, iyi: 0.7 }; // oran < 0.4 zayıf, ≥ 0.7 iyi, arası orta
+export const ONERI_DENEME_SAYISI = 3; // son kaç deneme dikkate alınır
+export const ONERI_EN_AZ_DENEME = 2; // bundan az denemesi olan derse öneri yapılmaz
+
+/**
+ * @param {Array<{ id: string, soruSayisi: number }>} dersler sınavın dersleri
+ * @param {Array<Record<string, number>>} denemeNetleri eskiden yeniye; her biri { dersId: net }
+ * @returns {Record<string, { zorluk: 'iyi'|'orta'|'zayif', oran: number, denemeSayisi: number }>}
+ */
+export function zorlukOnerisi(dersler, denemeNetleri) {
+  const son = (denemeNetleri || []).slice(-ONERI_DENEME_SAYISI);
+  const sonuc = {};
+  for (const d of dersler || []) {
+    const netler = son.map((x) => x[d.id]).filter((n) => typeof n === 'number' && !Number.isNaN(n));
+    if (netler.length < ONERI_EN_AZ_DENEME || !(d.soruSayisi > 0)) continue;
+    const oran = netler.reduce((t, n) => t + n, 0) / netler.length / d.soruSayisi;
+    const zorluk = oran < ONERI_ESIKLERI.zayif ? 'zayif' : oran >= ONERI_ESIKLERI.iyi ? 'iyi' : 'orta';
+    sonuc[d.id] = { zorluk, oran: Math.round(oran * 100) / 100, denemeSayisi: netler.length };
+  }
+  return sonuc;
+}

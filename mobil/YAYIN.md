@@ -81,6 +81,7 @@ NASIL ÇALIŞIR?
 • Kişiye özel haftalık program: zayıf olduğun derslere daha çok süre.
 • Bugün ekranı: günün görevlerini işaretle, çalışma serini (🔥) koru, rozetler kazan.
 • Odak sayacı (Pomodoro): 25 dakika çalış, 5 dakika mola; süre bitince bildirim gelir.
+• Konu tekrarı: bitirdiğin konular 1, 7 ve 30 gün sonra tekrar için hatırlatılır.
 • Ana ekran widget'ı: sınavına kaç gün kaldığını telefonun ana ekranında gör.
 • Karanlık mod.
 • Son haftalar tekrar ve deneme sınavına ayrılır.
@@ -91,6 +92,7 @@ NASIL ÇALIŞIR?
 PREMIUM (abonelik)
 • Deneme neti takibi ve gelişim grafiği.
 • Ders ders ayrıntılı istatistik ve haftalık odak süresi grafiği.
+• Deneme netlerine göre öneri: neti düşük kalan derse programda otomatik daha çok süre.
 • Günlük çalışma hatırlatması.
 • Birden fazla program kaydetme.
 
