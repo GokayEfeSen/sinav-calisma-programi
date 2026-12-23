@@ -9,8 +9,8 @@ import { bugunMetni, yedekMetni, yedektenYukle } from '@/ortak';
 import { uygulamaVerisiGuncelle, uygulamaVerisiOku } from '@/uygulamaVerisi';
 
 function tamYedekMetni() {
-  const { denemeler, programlar, gunler, odaklar } = uygulamaVerisiOku();
-  return JSON.stringify({ ...JSON.parse(yedekMetni()), uygulama: { denemeler, programlar, gunler, odaklar } }, null, 2);
+  const { denemeler, programlar, gunler, odaklar, tekrarlar } = uygulamaVerisiOku();
+  return JSON.stringify({ ...JSON.parse(yedekMetni()), uygulama: { denemeler, programlar, gunler, odaklar, tekrarlar } }, null, 2);
 }
 
 /** Yedek dosyasını oluşturur ve telefonun paylaşma ekranını açar (Dosyalar'a kaydet, e-posta vb.). */
@@ -45,6 +45,7 @@ export function yedegiYukle(metin: string) {
         if (Array.isArray(u.programlar)) v.programlar = u.programlar;
         if (u.gunler && typeof u.gunler === 'object' && !Array.isArray(u.gunler)) v.gunler = u.gunler;
         if (Array.isArray(u.odaklar)) v.odaklar = u.odaklar;
+        if (u.tekrarlar && typeof u.tekrarlar === 'object' && !Array.isArray(u.tekrarlar)) v.tekrarlar = u.tekrarlar;
       });
     }
   } catch {

@@ -1,8 +1,14 @@
 // Bugün ekranı, seri ve rozetler için kayıt yardımcıları. Hesaplar ortak motivasyon.js'de (saf fonksiyonlar).
-import { izinliBoslukHesapla, rozetDurumu, seriHesapla } from '@ortak/motivasyon.js';
+import { izinliBoslukHesapla, rozetDurumu, seriHesapla, zamaniGelenTekrarlar } from '@ortak/motivasyon.js';
 
-import { bugunMetni, veriOku, type Oturum } from '@/ortak';
-import { uygulamaVerisiGuncelle, uygulamaVerisiOku, type GunKaydi, type UygulamaVerisi } from '@/uygulamaVerisi';
+import { bugunMetni, konuAnahtari, veriOku, type Oturum } from '@/ortak';
+import {
+  uygulamaVerisiGuncelle,
+  uygulamaVerisiOku,
+  type GunKaydi,
+  type TekrarKaydi,
+  type UygulamaVerisi,
+} from '@/uygulamaVerisi';
 
 export type Rozet = { id: string; ad: string; aciklama: string; simge: string; kazanildi: boolean };
 export type Seri = { simdiki: number; enUzun: number; bugunAktif: boolean };
@@ -63,4 +69,47 @@ export function rozetler(v: UygulamaVerisi = uygulamaVerisiOku()): Rozet[] {
     odakOturum: gunler.reduce((t, g) => t + (g.odakOturum ?? 0), 0),
     odakDakika: gunler.reduce((t, g) => t + (g.odakDakika ?? 0), 0),
   }) as Rozet[];
+}
+
+// ---------------------------------------------------------------- Konu tekrarı
+
+export type ZamaniGelenTekrar = TekrarKaydi & { id: string; tarih: string; gecikme: number };
+
+function tekrarId(sinavId: string, dersId: string, konu: string) {
+  return `${sinavId}|${konuAnahtari(dersId, konu)}`;
+}
+
+/** Konu "bitti" işaretlenince tekrar takvimini başlatır; işaret kalkınca siler. */
+export function konuTekrariAyarla(sinavId: string, ders: { id: string; ad: string }, konu: string, bitti: boolean) {
+  uygulamaVerisiGuncelle((v) => {
+    const id = tekrarId(sinavId, ders.id, konu);
+    if (bitti) {
+      if (!v.tekrarlar[id]) {
+        v.tekrarlar[id] = { sinavId, dersId: ders.id, ders: ders.ad, konu, sonTarih: bugunMetni(), yapilan: 0 };
+      }
+    } else {
+      delete v.tekrarlar[id];
+    }
+  });
+}
+
+/** Bugün (ya da daha önce) zamanı gelmiş tekrarlar. Sadece programdaki sınavınkiler. */
+export function bugunkuTekrarlar(v: UygulamaVerisi = uygulamaVerisiOku()): ZamaniGelenTekrar[] {
+  const sinavId = veriOku().ayarlar?.sinavId;
+  const kayitlar = Object.entries(v.tekrarlar)
+    .filter(([, k]) => !sinavId || k.sinavId === sinavId)
+    .map(([id, k]) => ({ ...k, id }));
+  return zamaniGelenTekrarlar(kayitlar, bugunMetni()) as ZamaniGelenTekrar[];
+}
+
+/** Tekrar yapıldı: sayaç artar, bir sonraki aralık bugünden başlar. Gün de seriye sayılır. */
+export function tekrarYapildi(id: string) {
+  const bugun = bugunMetni();
+  uygulamaVerisiGuncelle((v) => {
+    const k = v.tekrarlar[id];
+    if (!k) return;
+    v.tekrarlar[id] = { ...k, yapilan: k.yapilan + 1, sonTarih: bugun };
+    const g = gunKaydi(bugun, v);
+    v.gunler[bugun] = { ...g, biten: [...new Set([...g.biten, `tekrar::${id}::${k.yapilan + 1}`])] };
+  });
 }

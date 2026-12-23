@@ -6,7 +6,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Baslik, Buton, Ekran, GeriSayim, IlerlemeCubugu, Kart, Not, useOrtakStil } from '@/bilesenler';
-import { gorevAnahtari, gorevIsaretle, gunKaydi, rozetler, seriBilgisi } from '@/gunluk';
+import { bugunkuTekrarlar, gorevAnahtari, gorevIsaretle, gunKaydi, rozetler, seriBilgisi, tekrarYapildi } from '@/gunluk';
 import { kayitliSayaciIsle } from '@/odak';
 import { KISA_AD, SINAVLAR, bugunMetni, kalanGun, programOlustur, sureYazi, tarihYazi, veriOku } from '@/ortak';
 import { Bosluk, stilOlustur, useRenk } from '@/tema';
@@ -26,7 +26,8 @@ export default function BugunEkrani() {
     }, []),
   );
 
-  const { bugun, ayarlar, kayit, seri, rozetListesi } = veri;
+  const { bugun, ayarlar, kayit, seri, rozetListesi, tekrarlar } = veri;
+  const [tumTekrarlar, setTumTekrarlar] = useState(false);
   const sinav = ayarlar && ayarlar.sinavId in SINAVLAR ? SINAVLAR[ayarlar.sinavId] : null;
   const plan = useMemo(
     () => (ayarlar && sinav ? programOlustur({ ...ayarlar, sinav, baslangic: bugun }) : null),
@@ -138,6 +139,38 @@ export default function BugunEkrani() {
         })}
       </Kart>
 
+      {tekrarlar.length > 0 && (
+        <Kart>
+          <Baslik>Tekrar zamanı</Baslik>
+          <Text style={ortakStil.soluk}>
+            Bitirdiğin konuları aralıklarla tekrar etmek unutmayı azaltır. Tekrar ettiğin konuya dokun.
+          </Text>
+          {(tumTekrarlar ? tekrarlar : tekrarlar.slice(0, 5)).map((t) => (
+            <Pressable
+              key={t.id}
+              onPress={() => {
+                tekrarYapildi(t.id);
+                setVeri(oku());
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={`${t.ders}: ${t.konu}. ${t.yapilan + 1}. tekrar. Tekrar ettim olarak işaretle`}
+              style={[stil.gorev, stil.gorevMetin]}>
+              <Ionicons name="refresh-circle-outline" size={28} color={R.tekrar} />
+              <View style={{ flex: 1 }}>
+                <Text style={[ortakStil.yazi, { fontWeight: '600' }]}>{t.konu}</Text>
+                <Text style={ortakStil.soluk}>
+                  {t.ders} · {t.yapilan + 1}. tekrar{t.gecikme > 0 ? ` · ${t.gecikme} gün gecikti` : ''}
+                </Text>
+              </View>
+              <Text style={[ortakStil.soluk, { color: R.ana, fontWeight: '700' }]}>Ettim</Text>
+            </Pressable>
+          ))}
+          {tekrarlar.length > 5 && !tumTekrarlar && (
+            <Buton yazi={`Tümünü göster (${tekrarlar.length})`} ikincil onPress={() => setTumTekrarlar(true)} />
+          )}
+        </Kart>
+      )}
+
       <Kart>
         <Baslik>Odak sayacı</Baslik>
         <Text style={ortakStil.yazi}>
@@ -184,6 +217,7 @@ function oku() {
     kayit: gunKaydi(bugun),
     seri: seriBilgisi(),
     rozetListesi: rozetler(),
+    tekrarlar: bugunkuTekrarlar(),
   };
 }
 

@@ -21,6 +21,9 @@ import {
 } from '@/ortak';
 import { Bosluk, stilOlustur, useRenk } from '@/tema';
 import { widgetGuncelle } from '@/widget';
+import { ZORLUK_ADI, farkliOneriler, netOnerisi } from '@/oneri';
+import { usePremium } from '@/premium/PremiumSaglayici';
+import { uygulamaVerisiGuncelle, uygulamaVerisiOku } from '@/uygulamaVerisi';
 
 type Sinav = (typeof SINAVLAR)[keyof typeof SINAVLAR];
 const SINAV_LISTESI = Object.values(SINAVLAR) as Sinav[];
@@ -53,7 +56,17 @@ export default function ProgramEkrani() {
       />
     );
   }
-  return <ProgramGorunumu ayarlar={kayit} duzenle={() => setDuzenle(true)} />;
+  return (
+    <ProgramGorunumu
+      ayarlar={kayit}
+      duzenle={() => setDuzenle(true)}
+      guncelle={(a) => {
+        ayarlariKaydet(a);
+        widgetGuncelle();
+        setKayit(a);
+      }}
+    />
+  );
 }
 
 // ---------------------------------------------------------------- Form
@@ -154,6 +167,11 @@ function ProgramFormu({
       <Kart>
         <Baslik>Derslerde durumun</Baslik>
         <Text style={ortakStil.soluk}>Zayıf olduğun derslere daha çok süre ayrılır.</Text>
+        <NetOnerisiKutusu
+          sinav={sinav}
+          zorluklar={a.zorluklar}
+          uygula={(z) => setA({ ...a, zorluklar: { ...a.zorluklar, ...z } })}
+        />
         {sinav.dersler.map((d) => (
           <View key={d.id} style={{ gap: Bosluk.s }}>
             <Yazi kalin>
@@ -177,9 +195,70 @@ function ProgramFormu({
   );
 }
 
+/** Program formunda: deneme netlerine göre zorluk önerisi (premium). */
+function NetOnerisiKutusu({
+  sinav,
+  zorluklar,
+  uygula,
+}: {
+  sinav: Sinav;
+  zorluklar: Record<string, Zorluk>;
+  uygula: (z: Record<string, Zorluk>) => void;
+}) {
+  const { premium } = usePremium();
+  const ortakStil = useOrtakStil();
+  const [goster, setGoster] = useState(() => uygulamaVerisiOku().netOnerisi);
+  if (!premium) {
+    return <Text style={ortakStil.soluk}>Premium'da deneme netlerine göre bu seçimler sana önerilir.</Text>;
+  }
+  const oneri = netOnerisi(sinav);
+  if (Object.keys(oneri).length === 0) {
+    return <Text style={ortakStil.soluk}>En az 2 deneme girdiğin derslerde netlerine göre öneri göreceksin.</Text>;
+  }
+  const farklar = farkliOneriler(sinav, { zorluklar }, oneri);
+  return (
+    <Not>
+      {farklar.length > 0
+        ? `Son denemelerine göre öneri: ${farklar.map((f) => `${f.ders.ad} ${ZORLUK_ADI[f.oneri.zorluk]}`).join(', ')}.`
+        : 'Seçimlerin son deneme netlerinle uyumlu.'}
+      {farklar.length > 0 && (
+        <Text
+          onPress={() => uygula(Object.fromEntries(farklar.map((f) => [f.ders.id, f.oneri.zorluk])))}
+          accessibilityRole="button"
+          style={{ fontWeight: '700', textDecorationLine: 'underline' }}>
+          {'  '}Önerileri uygula
+        </Text>
+      )}
+      {!goster && (
+        <Text
+          onPress={() => {
+            uygulamaVerisiGuncelle((v) => {
+              v.netOnerisi = true;
+            });
+            setGoster(true);
+          }}
+          accessibilityRole="button"
+          style={{ textDecorationLine: 'underline' }}>
+          {'\n'}Program ekranında da öner
+        </Text>
+      )}
+    </Not>
+  );
+}
+
 // ---------------------------------------------------------------- Program görünümü
 
-function ProgramGorunumu({ ayarlar, duzenle }: { ayarlar: Ayarlar; duzenle: () => void }) {
+function ProgramGorunumu({
+  ayarlar,
+  duzenle,
+  guncelle,
+}: {
+  ayarlar: Ayarlar;
+  duzenle: () => void;
+  guncelle: (a: Ayarlar) => void;
+}) {
+  const { premium } = usePremium();
+  const [oneriGoster, setOneriGoster] = useState(() => uygulamaVerisiOku().netOnerisi);
   const R = useRenk();
   const stil = useStil();
   const ortakStil = useOrtakStil();
@@ -206,8 +285,39 @@ function ProgramGorunumu({ ayarlar, duzenle }: { ayarlar: Ayarlar; duzenle: () =
   const h = plan.haftalar[Math.min(hafta, plan.haftalar.length - 1)];
   const tekrarBaslangic = plan.haftalar.flatMap((x) => x.gunler).find((g) => g.tekrarDonemi);
 
+  const farklar = premium && oneriGoster ? farkliOneriler(sinav, ayarlar) : [];
+
   return (
     <Ekran>
+      {farklar.length > 0 && (
+        <Kart>
+          <Baslik>Netlerine göre öneri</Baslik>
+          <Text style={ortakStil.yazi}>
+            Son denemelerine göre:{' '}
+            {farklar.map((f) => `${f.ders.ad} ${ZORLUK_ADI[f.oneri.zorluk]}`).join(', ')}. Programı buna göre
+            güncellersen zayıf derslere daha çok süre ayrılır.
+          </Text>
+          <Buton
+            yazi="Önerileri uygula"
+            onPress={() =>
+              guncelle({
+                ...ayarlar,
+                zorluklar: { ...ayarlar.zorluklar, ...Object.fromEntries(farklar.map((f) => [f.ders.id, f.oneri.zorluk])) },
+              })
+            }
+          />
+          <Buton
+            yazi="Bu öneriyi gösterme"
+            ikincil
+            onPress={() => {
+              uygulamaVerisiGuncelle((v) => {
+                v.netOnerisi = false;
+              });
+              setOneriGoster(false);
+            }}
+          />
+        </Kart>
+      )}
       <Kart>
         <Baslik>{sinav.ad}</Baslik>
         <GeriSayim gun={gun} calismaDakika={o.konuDakika + o.tekrarDakika} />
