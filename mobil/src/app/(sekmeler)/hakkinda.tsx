@@ -3,7 +3,7 @@ import Constants from 'expo-constants';
 import { Linking, Text } from 'react-native';
 
 import { Baslik, Buton, Ekran, Kart, stil as ortakStil } from '@/bilesenler';
-import { SINAVLAR, SON_GUNCELLEME, WEB_SITESI, tarihYazi } from '@/ortak';
+import { ILETISIM_EPOSTA, SINAVLAR, SON_GUNCELLEME, WEB_SITESI, tarihYazi } from '@/ortak';
 
 export default function HakkindaEkrani() {
   return (
@@ -48,7 +48,14 @@ export default function HakkindaEkrani() {
           Çalışma programı rehberleri ve konu listeleri web sitemizde de var.
         </Text>
         <Buton yazi="Siteyi aç" ikincil onPress={() => Linking.openURL(WEB_SITESI)} />
-        <Buton yazi="İletişim" ikincil onPress={() => Linking.openURL(`${WEB_SITESI}iletisim/`)} />
+      </Kart>
+
+      <Kart>
+        <Baslik>İletişim</Baslik>
+        <Text style={ortakStil.yazi}>
+          Öneri, hata bildirimi ya da abonelikle ilgili soruların için bize yaz: {ILETISIM_EPOSTA}
+        </Text>
+        <Buton yazi="E-posta gönder" ikincil onPress={() => Linking.openURL(`mailto:${ILETISIM_EPOSTA}`)} />
       </Kart>
 
       <Text style={ortakStil.soluk}>Sürüm {Constants.expoConfig?.version ?? ''}</Text>

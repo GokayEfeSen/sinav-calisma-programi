@@ -37,6 +37,9 @@ export const ZORLUK_SECENEKLERI: [Zorluk, string][] = [
 
 export const WEB_SITESI = 'https://gokayefesen.github.io/sinav-calisma-programi/';
 
+/** Destek ve iletişim adresi (site, uygulama ve mağaza sayfalarında aynı). */
+export const ILETISIM_EPOSTA = 'iletisim@programdefteri.com.tr';
+
 // planlayici.js düz JavaScript olduğu için sonucun biçimini burada TypeScript'e anlatıyoruz.
 export type Oturum = { dersId: string; ders: string; konu: string; dakika: number; tur: 'konu' | 'tekrar' | 'deneme' };
 export type Gun = {
